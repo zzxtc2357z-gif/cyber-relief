@@ -105,9 +105,10 @@
       padding: 11px 24px;
       border-radius: 999px;
       cursor: pointer;
+      transition: opacity 0.2s ease, filter 0.2s ease;
     }
 
-    .btn-primary:hover { filter: brightness(0.96); }
+    .btn-primary:hover:not(:disabled) { filter: brightness(0.96); }
 
     .btn-secondary {
       border: 1px solid var(--border);
@@ -118,56 +119,45 @@
       padding: 10px 18px;
       border-radius: 999px;
       cursor: pointer;
+      transition: opacity 0.2s ease, background 0.2s ease;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      pointer-events: none;
     }
 
     .deck-stage {
       background: var(--surface);
       border: 1.5px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 20px;
+      padding: 24px 20px;
       box-shadow: var(--shadow);
       margin-bottom: 22px;
+      overflow: hidden;
     }
 
     .deck-hint {
       text-align: center;
       font-size: 0.92rem;
       color: var(--muted);
-      margin-bottom: 14px;
+      margin-bottom: 18px;
     }
 
     .deck-row {
+      position: relative;
       display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      max-width: 680px;
+      margin: 0 auto;
     }
 
-    @media (max-width: 680px) {
-      .deck-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    }
-
-    .card-back-btn {
-      aspect-ratio: 3 / 4;
-      border-radius: 14px;
-      border: 1.5px solid var(--butter);
-      background: linear-gradient(155deg, var(--butter-soft), var(--sage-soft));
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.3rem;
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
-    }
-
-    .card-back-btn:hover {
-      transform: translateY(-4px);
-      box-shadow: var(--shadow);
-    }
-
-    .card-back-btn.picked {
-      border-color: var(--sage);
-      background: var(--sage);
-      color: #fff;
+    @media (max-width: 560px) {
+      .deck-row {
+        gap: 7px;
+      }
     }
 
     .card-back-btn {
@@ -181,29 +171,51 @@
       align-items: center;
       justify-content: center;
       font-size: 1.3rem;
-      transition: transform 0.25s ease, box-shadow 0.2s ease;
+      transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0) rotate(var(--rot, 0deg)) scale(var(--sc, 1));
+      transition:
+        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.2s ease,
+        opacity 0.25s ease;
+      will-change: transform;
+      z-index: 1;
     }
 
-    .shuffling .card-back-btn {
-      animation: shuffleDance 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) infinite;
+    .deck-stage.locked .card-back-btn {
+      cursor: default;
       pointer-events: none;
     }
 
-    /* 讓每張牌錯開節奏、往不同方向飛 */
-    .shuffling .card-back-btn:nth-child(odd) {
-      animation-delay: -0.1s;
-    }
-    .shuffling .card-back-btn:nth-child(even) {
-      animation-direction: reverse;
-      animation-delay: -0.22s;
+    .deck-stage.shuffling .card-back-btn {
+      animation: deckOrbit 0.65s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
     }
 
-    @keyframes shuffleDance {
-      0%   { transform: translate(0, 0) rotate(0deg); }
-      25%  { transform: translate(18px, -14px) rotate(-10deg) scale(1.04); }
-      50%  { transform: translate(-18px, 6px) rotate(10deg) scale(0.96); }
-      75%  { transform: translate(10px, -10px) rotate(-6deg); }
-      100% { transform: translate(0, 0) rotate(0deg); }
+    @keyframes deckOrbit {
+      0% {
+        transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0) rotate(0deg) scale(0.96);
+      }
+      50% {
+        transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0) rotate(180deg) scale(1.03);
+      }
+      100% {
+        transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0) rotate(360deg) scale(0.96);
+      }
+    }
+
+    .card-back-btn:hover {
+      transform: translate3d(0, -5px, 0) rotate(0deg) scale(1.02);
+      box-shadow: var(--shadow);
+    }
+
+    .card-back-btn.picked {
+      border-color: var(--sage);
+      background: var(--sage);
+      color: #fff;
+      transform: translate3d(0, -6px, 0) scale(1.03);
+    }
+
+    .deck-stage.picked-lock .card-back-btn:not(.picked) {
+      opacity: 0.65;
+      cursor: default;
     }
 
     .reading-card {
@@ -371,7 +383,7 @@
     </section>
 
     <section class="deck-stage" id="deckStage">
-      <div class="deck-hint" id="deckHint">先按「洗牌」，再從蓋著的牌裡挑一張翻開。</div>
+      <div class="deck-hint" id="deckHint">先按「洗牌」，等荷官發完 5 張牌後再挑一張翻開。</div>
       <div class="deck-row" id="deckRow" aria-label="待抽牌組"></div>
     </section>
 
@@ -419,12 +431,14 @@
   <script src="tarot-data.js"></script>
   <script>
     const DECK = Array.isArray(window.TAROT_DECK) ? window.TAROT_DECK : [];
-    const CARD_COUNT_IN_ROW = 7;
+    const DEAL_COUNT = 5;
 
+    // 狀態機：idle | shuffling | dealing | ready | picked
+    let phase = "idle";
+    let runToken = 0;
     let currentReading = null;
     let currentTab = "overall";
-    let isShuffling = false;
-    let hasPicked = false;
+    let dealtCards = [];
 
     const shuffleBtn = document.getElementById("shuffleBtn");
     const deckStage = document.getElementById("deckStage");
@@ -444,26 +458,51 @@
     const redrawBtn = document.getElementById("redrawBtn");
     const feedback = document.getElementById("feedback");
 
-    function buildDeckRow() {
+    function sleep(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    function syncControls() {
+      const busy = phase === "shuffling" || phase === "dealing";
+      shuffleBtn.disabled = busy || DECK.length === 0;
+      redrawBtn.disabled = busy || DECK.length === 0;
+
+      deckStage.classList.toggle("locked", busy || phase === "idle");
+      deckStage.classList.toggle("shuffling", phase === "shuffling");
+      deckStage.classList.toggle("picked-lock", phase === "picked");
+    }
+
+    function buildDeckRow(count = DEAL_COUNT) {
       deckRow.innerHTML = "";
-      hasPicked = false;
-      for (let i = 0; i < CARD_COUNT_IN_ROW; i++) {
+      dealtCards = [];
+
+      const buttons = [];
+      for (let i = 0; i < count; i++) {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "card-back-btn";
         btn.setAttribute("aria-label", `第 ${i + 1} 張蓋牌`);
         btn.textContent = "✦";
-        btn.addEventListener("click", () => handlePickCard(btn));
+        btn.addEventListener("click", () => handlePickCard(i, btn));
         deckRow.appendChild(btn);
+        buttons.push(btn);
       }
+      return buttons;
     }
 
-    function drawCard() {
-      const card = DECK[Math.floor(Math.random() * DECK.length)];
-      const isFun = card.type === "fun";
-      const isReversed = !isFun && Math.random() < 0.5;
-      const side = isReversed ? card.reversed : card.upright;
-      return { card, isFun, isReversed, side };
+    function drawUniqueReadings(count) {
+      const pool = [...DECK];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      const picked = pool.slice(0, Math.min(count, pool.length));
+      return picked.map((card) => {
+        const isFun = card.type === "fun";
+        const isReversed = !isFun && Math.random() < 0.5;
+        const side = isReversed ? card.reversed : card.upright;
+        return { card, isFun, isReversed, side };
+      });
     }
 
     function renderMeaningTab() {
@@ -501,34 +540,108 @@
       feedback.textContent = "";
     }
 
-    function handlePickCard(btn) {
-      if (isShuffling || hasPicked || DECK.length === 0) return;
-      hasPicked = true;
+    function handlePickCard(index, btn) {
+      if (phase !== "ready" || !dealtCards[index]) return;
+      phase = "picked";
+      syncControls();
+
+      deckRow.querySelectorAll(".card-back-btn").forEach((el) => el.classList.remove("picked"));
       btn.classList.add("picked");
-      deckHint.textContent = "已翻開你的指引牌；想換題可按「再問一題」。";
-      showReading(drawCard());
+      deckHint.textContent = `已翻開第 ${index + 1} 張指引牌；想換題可按「再問一題」。`;
+      showReading(dealtCards[index]);
     }
 
-    function runShuffle() {
-      if (isShuffling || DECK.length === 0) return;
-      isShuffling = true;
+    async function runShuffleAndDeal() {
+      if (phase === "shuffling" || phase === "dealing" || DECK.length === 0) return;
+
+      const token = ++runToken;
+      phase = "shuffling";
       readingCard.classList.remove("show");
-      deckStage.classList.add("shuffling");
-      deckHint.textContent = "正在洗牌，默念你的問題…";
-      buildDeckRow();
+      currentReading = null;
+      feedback.textContent = "";
+      deckHint.textContent = "正在洗牌，牌組收攏旋轉中，請稍候…";
 
-      setTimeout(() => {
-        deckStage.classList.remove("shuffling");
-        isShuffling = false;
-        deckHint.textContent = "洗好了，請點選一張蓋著的牌。";
-      }, 650);
+      const buttons = buildDeckRow(DEAL_COUNT);
+      dealtCards = drawUniqueReadings(DEAL_COUNT);
+      syncControls();
+
+      // 計算每張牌到 deckRow 中心的位移，聚攏成一整副牌
+      const rowRect = deckRow.getBoundingClientRect();
+      const rowCenterX = rowRect.left + rowRect.width / 2;
+      const rowCenterY = rowRect.top + rowRect.height / 2;
+
+      buttons.forEach((btn, idx) => {
+        const rect = btn.getBoundingClientRect();
+        const btnCenterX = rect.left + rect.width / 2;
+        const btnCenterY = rect.top + rect.height / 2;
+        const dx = rowCenterX - btnCenterX;
+        const dy = rowCenterY - btnCenterY;
+        const stackOffset = (idx - (DEAL_COUNT - 1) / 2) * 3;
+
+        btn.style.zIndex = String(10 + idx);
+        btn.style.setProperty("--tx", `${dx + stackOffset}px`);
+        btn.style.setProperty("--ty", `${dy}px`);
+        btn.style.setProperty("--rot", `${(idx - 2) * 6}deg`);
+        btn.style.setProperty("--sc", "0.94");
+      });
+
+      // 洗牌旋轉時間
+      await sleep(950);
+      if (token !== runToken) return;
+
+      // 進入發牌階段（仍鎖定操作）
+      phase = "dealing";
+      syncControls();
+      deckHint.textContent = "荷官發牌中（共 5 張），請等待發完…";
+
+      // 先停止旋轉、回到中心疊牌準備逐張飛出
+      buttons.forEach((btn, idx) => {
+        btn.style.animation = "none";
+        btn.style.setProperty("--rot", "0deg");
+        btn.style.setProperty("--sc", "1");
+        btn.style.zIndex = String(20 - idx);
+      });
+
+      await sleep(80);
+      if (token !== runToken) return;
+
+      // 像荷官一樣逐張發牌到各自位置
+      const angles = [-4, -2, 0, 2, 4];
+      for (let i = 0; i < buttons.length; i++) {
+        if (token !== runToken) return;
+        const btn = buttons[i];
+        btn.style.zIndex = String(30 + i);
+        btn.style.setProperty("--tx", "0px");
+        btn.style.setProperty("--ty", "0px");
+        btn.style.setProperty("--rot", `${angles[i] || 0}deg`);
+        btn.style.setProperty("--sc", "1");
+        await sleep(160);
+      }
+
+      // 等最後一張落地回正
+      await sleep(320);
+      if (token !== runToken) return;
+
+      buttons.forEach((btn) => {
+        btn.style.animation = "";
+        btn.style.removeProperty("--tx");
+        btn.style.removeProperty("--ty");
+        btn.style.removeProperty("--rot");
+        btn.style.removeProperty("--sc");
+        btn.style.zIndex = "";
+      });
+
+      phase = "ready";
+      syncControls();
+      deckHint.textContent = "已發完 5 張牌，請點選其中一張翻開。";
     }
 
-    shuffleBtn.addEventListener("click", runShuffle);
-    redrawBtn.addEventListener("click", runShuffle);
+    shuffleBtn.addEventListener("click", runShuffleAndDeal);
+    redrawBtn.addEventListener("click", runShuffleAndDeal);
 
     document.querySelectorAll(".tab-btn").forEach((tab) => {
       tab.addEventListener("click", () => {
+        if (!currentReading) return;
         currentTab = tab.dataset.tab;
         document.querySelectorAll(".tab-btn").forEach((t) => {
           t.classList.toggle("active", t.dataset.tab === currentTab);
@@ -559,7 +672,8 @@
       }
     });
 
-    buildDeckRow();
+    buildDeckRow(DEAL_COUNT);
+    syncControls();
     deckPoolBadge.textContent = `已收錄 ${DECK.length} 張牌`;
   </script>
 </body>
