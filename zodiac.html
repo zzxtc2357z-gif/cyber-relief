@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星象氣象台｜賽博解憂雜貨店</title>
+<style>
+:root{--bg:#fbf7f0;--ink:#353835;--muted:#6c726d;--night:#37365c;--lav:#f1eef8;--gold:#d9a93c;--border:#e5ddd0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.7}
+header{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;max-width:640px;margin:auto;padding:12px 16px}
+header a{color:var(--ink);text-decoration:none;font-weight:700;background:#fff;border:1px solid var(--border);border-radius:99px;padding:5px 14px}
+main{max-width:640px;margin:auto;padding:4px 16px 28px;text-align:center}
+h1{color:var(--night);margin:6px 0;font-size:2rem}
+.lead{color:var(--muted);margin:0 0 14px}
+.sky{background:linear-gradient(160deg,var(--night),#64609a);color:#fff;border-radius:22px;padding:14px}
+.sky b{display:block;font-size:1.5rem}
+.signs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+@media(max-width:480px){.signs{grid-template-columns:repeat(3,1fr)}}
+.signs button{background:#fff;border:2px solid var(--border);border-radius:16px;padding:8px 2px;cursor:pointer;font:700 .95rem/1.4 inherit;color:var(--ink)}
+.signs i{display:block;font-style:normal;font-size:1.7rem;color:var(--night)}
+.signs small{display:block;color:var(--muted);font-weight:400}
+.signs [aria-pressed=true]{border-color:var(--night);background:var(--lav)}
+#card{background:#fff;border:2px solid var(--gold);border-radius:22px;padding:18px;text-align:left;scroll-margin:8px}
+#card h2{margin:0;text-align:center;color:var(--night)}
+#card .date{text-align:center;color:var(--muted);margin:0 0 10px;font-size:.9rem}
+.box{background:var(--lav);border-radius:14px;padding:8px 14px;margin:10px 0}
+.box p{margin:0}
+.stars{display:flex;justify-content:space-between}
+.stars span{color:var(--gold);letter-spacing:2px}
+.lucky{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.lucky div{border:1px solid var(--border);border-radius:12px;padding:6px;font-weight:700}
+.lucky small{display:block;color:var(--muted);font-weight:400}
+.mark{text-align:center;color:var(--muted);font-size:.8rem;margin:10px 0 0}
+footer{font-size:.85rem;color:var(--muted);text-align:center;padding:16px;background:#f3ece1}
+#share{margin-top:12px;background:var(--night);color:#fff;border:0;border-radius:99px;padding:11px 32px;font:700 1rem inherit;cursor:pointer}
+#share:disabled{opacity:.6}
+</style>
+</head>
+<body>
+<header><a href="https://zzxtc2357z-gif.github.io/cyber-relief/">← 回雜貨店首頁</a><strong>🔮 玄學探索區・星象氣象台</strong></header>
+<main>
+<h1>星象氣象台</h1>
+<p class="lead">星星沒有替你決定命運，它們只是提供一份今日的天氣預報。點選你的星座，看看今天該帶傘，還是適合去曬太陽。</p>
+<div class="sky"><span id="today"></span><b id="weather"></b><span id="tip"></span></div>
+<div class="signs" id="signs"></div>
+<section id="card" hidden aria-live="polite"></section>
+<button id="share" type="button" hidden>分享小卡</button>
+<p id="msg" role="status"></p>
+</main>
+<footer>【溫馨提示】趣味文字僅供娛樂，非占星預測或專業建議。本頁免費、不販售開運商品，也不需輸入個人資料。</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+const SIGNS=[["♈","牡羊","3/21–4/19"],["♉","金牛","4/20–5/20"],["♊","雙子","5/21–6/21"],["♋","巨蟹","6/22–7/22"],["♌","獅子","7/23–8/22"],["♍","處女","8/23–9/22"],["♎","天秤","9/23–10/23"],["♏","天蠍","10/24–11/21"],["♐","射手","11/22–12/21"],["♑","摩羯","12/22–1/19"],["♒","水瓶","1/20–2/18"],["♓","雙魚","2/19–3/20"]];
+const WEATHER=[["☀️ 晴朗無雲","適合把卡住的小事清一清。"],["🌤 多雲時晴","慢慢來，好事會露臉。"],["☁️ 陰天","不用勉強熱情，穩穩過就好。"],["🌧 局部小雨","心情帶把傘，說話留點餘地。"],["🌈 雨後彩虹","昨天的悶，今天有機會散開。"],["🍃 微風舒爽","適合整理桌面，也整理心情。"],["🌫 晨間有霧","看不清的事先別急著下結論。"],["⛈ 偶有雷聲","回話前先數三秒。"],["❄️ 涼意明顯","對自己和別人都暖一點。"],["🌙 星光穩定","早點收工，今晚適合放空。"],["🌬 風有點大","計畫可能轉彎，保留彈性。"],["🌻 陽光普照","一句謝謝會很有力量。"]];
+const OVERALL=`節奏順順的，先完成一件小事會很有成就感。
+適合收尾，拖著的清單可以劃掉一項。
+靈感來得快，記得隨手寫下。
+步調偏慢，但每一步都算數。
+容易分心，一次做一件剛剛好。
+有人可能幫上一點忙，開口問問看。
+平凡裡藏著小確幸，留意一下午餐。
+想法很多，挑最輕鬆的那個開始。
+適合整理東西，可能翻出驚喜。
+心情有起伏，喝口水再出發。
+直覺敏銳，但重要的事仍要查證。
+適合學一個小技巧，五分鐘就好。
+今天的你說話特別好聽。
+事情比想像中簡單，別先嚇自己。
+適合走一小段路換換腦袋。
+耐心是今天的隱藏加分題。
+舊朋友或舊歌會帶來好心情。
+保持彈性，臨時改變未必是壞事。
+把標準放寬一點，世界友善很多。
+默默累積的努力正在發酵。
+早上的小順利會帶動一整天。
+適合做決定前先列出兩三個選項。
+有件懸著的事可能出現新線索。
+按表操課最省力。
+偶爾換條路走，心情跟著新鮮。
+適合把話說清楚，語氣放軟更好。
+忙歸忙，空檔會自己冒出來。
+適合整理手機照片，找回好回憶。
+今天的專注力適合處理細節。
+不期待的地方可能有小收穫。
+合作比單打獨鬥輕鬆。
+適合提早五分鐘出發。
+腦袋有點滿，寫下來就清爽了。
+舊方法依然好用，不必硬改。
+新嘗試值得給一次機會。
+稱讚別人，自己心情也會變好。
+事情可能拖一下，但不必慌。
+適合把環境弄舒服再開工。
+小失誤能當笑話講，不必放心上。
+傾聽多一點，會聽到有用的訊息。
+適合完成那件只要十分鐘的事。
+氣氛偏熱鬧，記得留點獨處時間。
+直接問比默默猜更省事。
+今天適合低調發揮。
+靠自己的節奏就能過關。
+突然的邀約可以看心情決定。
+適合複習舊筆記，會有新發現。
+善意容易得到回應。
+收工前花三分鐘整理，明天會感謝你。
+普通的一天，也可以過得很舒服。`;
+const WHISPER=`你不用今天就把人生想清楚。
+慢一點也是前進的一種。
+先照顧好自己，再照顧待辦事項。
+你比昨天的自己多懂了一點。
+有些煩惱睡一覺會縮水。
+不必每一球都接。
+做得夠好，就是好。
+你的笑點是珍貴資源，請多使用。
+休息不用先申請理由。
+今天也辛苦了，這句先給你。
+答案還在路上，先吃飯。
+你可以禮貌地拒絕。
+小小的開始，勝過完美的想像。
+別拿自己的幕後比別人的精華。
+肩膀放下來，對，就是現在。
+會過去的事，不用一直抱著。
+值得開心的事，再小也算。
+你的步調，你說了算。
+先深呼吸，宇宙不趕時間。
+給今天的自己一個讚。
+你已經撐過很多個很難的日子。
+不知道也沒關係，可以慢慢找。
+今天只做到六十分也行。
+你值得好好吃一頓飯。
+別急著替明天擔心完。
+有些事交給時間比較快。
+你可以改變主意。
+安靜不代表沒有想法。
+偶爾耍廢是正當維修。
+你的感受不需要比較大小。
+先做看看，不行再調整。
+被誤會時，你仍知道自己是誰。
+喜歡的東西，儘管喜歡。
+不用讓每個人都滿意。
+走彎路也會看到風景。
+你不是落後，是走不同路線。
+把「應該」放下一點點。
+求助是聰明的選擇。
+忘記的事，不代表你很糟。
+你的努力，自己先看見。
+今天的煩惱不必帶上床。
+小進步值得放個隱形煙火。
+溫柔也可以很有力量。
+你有權利慢慢回覆。
+不完美的版本也能上場。
+想笑就笑大聲一點。
+重新開始不限星期一。
+世界很大，煩惱只是其中一小格。
+你在的地方，也能長出好事。
+辛苦你把自己照顧到現在。`;
+const DEFEND=`訊息送出前，再看一次收件人。
+出門前摸一下：手機、鑰匙、錢包。
+重要檔案記得按儲存。
+飲料別放在鍵盤旁邊。
+「順便」的事，先想想有沒有空。
+會議前確認麥克風是關的。
+別在肚子餓時下結論。
+截圖傳出前，檢查有沒有個資。
+鬧鐘確認一下，別只靠意志力。
+手機電量低於兩成就去充。
+轉彎處慢一點，安全第一。
+看到驚人訊息，先查證再轉傳。
+熱湯先吹涼。
+下樓梯時眼睛離開螢幕。
+約定時間寫下來，別靠記憶。
+群組回覆前確認是哪一個群。
+網購結帳前，再看一次數量。
+久坐記得起來動一動。
+檔名不要再叫「最終版2」。
+情緒上來時，訊息先存草稿。
+寄出附件前，確認真的有附上。
+離開座位記得鎖螢幕。
+充電線別橫在走道上。
+找眼鏡前先摸摸頭頂。
+開火後別走太遠。
+下雨天地板滑，腳步放慢。
+分享畫面前關掉私人通知。
+密碼和驗證碼不要告訴別人。
+不明連結先別點。
+搭車前確認方向。
+下車前回頭看一眼座位。
+冰箱裡的東西先看日期。
+貼上訊息前，看看剪貼簿是什麼。
+開會時間確認是上午還是下午。
+傘借出去記得記住是誰。
+熱飲蓋子壓緊再走。
+重要物品固定放同一個地方。
+別邊走邊打長訊息。
+「回覆全部」按下去前想一下。
+行事曆提醒設早一點。
+刪除前確認選的是哪一個。
+出門看一下天氣再決定外套。
+鑰匙別放進昨天那件外套就忘了。
+付款金額多看一眼。
+聽到「很急」也先看清楚內容。
+影印前檢查單雙面設定。
+語音訊息傳出前確認背景聲音。
+太划算的好康先打個問號。
+睡前把手機放遠一點。
+洗衣服前掏一掏口袋。`;
+const COLORS=["奶油黃","鼠尾草綠","天空藍","珊瑚橘","薰衣草紫","米白","櫻花粉","深海藍","焦糖棕","薄荷綠","磚紅","霧灰","檸檬黃","草莓紅","橄欖綠","孔雀藍","丁香紫","杏桃色","可可色","象牙白","湖水綠","蜜桃粉","靛藍","南瓜橘","銀灰","香檳金","抹茶綠","酒紅","卡其色","晴空藍"];
+const ITEMS="原子筆|手帕|環保杯|便利貼|髮圈|鑰匙圈|護手霜|耳機|零錢包|書籤|橡皮擦|襪子|保溫瓶|迴紋針|口罩|筆記本|雨傘|眼鏡布|一顆糖|購物袋|鉛筆|尺|紙膠帶|明信片|帽子|圍巾|小鏡子|梳子|衛生紙|杯墊".split("|");
+
+// 同一天、同一星座的結果固定（以台灣時間換日）
+function seeded(str){let h=2166136261;for(const c of str)h=Math.imul(h^c.charCodeAt(0),16777619);
+  return()=>{h=(h+0x6D2B79F5)|0;let t=Math.imul(h^(h>>>15),1|h);t^=t+Math.imul(t^(t>>>7),61|t);return((t^(t>>>14))>>>0)/4294967296;};}
+// 每天洗牌一次，讓同一天各星座拿到不同的句子
+function pick(list,day,key,i){const a=[...list],r=seeded(day+key);for(let n=a.length-1;n>0;n--){const m=Math.floor(r()*(n+1));[a[n],a[m]]=[a[m],a[n]];}return a[i%a.length];}
+const taipeiDay=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+const $=id=>document.getElementById(id);
+
+function sky(){const day=taipeiDay(),w=WEATHER[Math.floor(seeded(day+"sky")()*WEATHER.length)];
+  $("today").textContent=`${day.replaceAll("-","/")} 今日宇宙天氣`;$("weather").textContent=w[0];$("tip").textContent=w[1];return{day,w};}
+
+let file=null;
+// 先把小卡轉成圖片，按分享時才能立刻叫出手機的分享選單
+async function makeImage(){
+  const btn=$("share"),html=$("card").innerHTML;
+  if(!window.html2canvas){btn.hidden=true;$("msg").textContent="分享功能載入失敗，請直接截圖分享。";return;}
+  btn.disabled=true;btn.textContent="小卡製作中…";
+  try{
+    const c=await html2canvas($("card"),{scale:2,backgroundColor:"#ffffff"});
+    const blob=await new Promise(r=>c.toBlob(r,"image/png"));
+    if($("card").innerHTML!==html)return;
+    file=new File([blob],"zodiac-card.png",{type:"image/png"});
+    btn.disabled=false;btn.textContent="分享小卡";
+  }catch{btn.hidden=true;$("msg").textContent="無法產生圖片，請直接截圖分享。";}
+}
+function save(){
+  const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;a.click();
+  $("msg").textContent="已下載小卡圖片，可以傳到 LINE 或限動。";
+}
+async function share(){
+  if(!file)return;
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file]});}catch(e){if(e.name!=="AbortError")save();}
+  }else save();
+}
+function show(i){
+  const {day,w}=sky(),[icon,name]=SIGNS[i],lines=s=>s.split("\n");
+  const stars=key=>{const n=2+Math.floor(seeded(day+name+key)()*4);return"★".repeat(n)+"☆".repeat(5-n);};
+  $("card").innerHTML=`<h2>${icon} ${name}座</h2><p class="date">${day.replaceAll("-","/")}・${w[0]}</p>
+  <div class="box"><strong>今日運勢</strong><p>${pick(lines(OVERALL),day,"o",i)}</p></div>
+  ${[["感情","love"],["工作","work"],["財","money"]].map(([t,k])=>`<div class="stars">${t}運<span aria-label="${stars(k).split("★").length-1}顆星">${stars(k)}</span></div>`).join("")}
+  <div class="box"><strong>悄悄話</strong><p>${pick(lines(WHISPER),day,"w",i)}</p></div>
+  <div class="lucky"><div><small>幸運色</small>${pick(COLORS,day,"c",i)}</div><div><small>幸運數字</small>${Math.floor(seeded(day+name+"n")()*1000)}</div><div><small>幸運物</small>${pick(ITEMS,day,"t",i)}</div></div>
+  <div class="box"><strong>今日防雷</strong><p>${pick(lines(DEFEND),day,"d",i)}</p></div>
+  <p class="mark">賽博解憂雜貨店・星象氣象台｜僅供娛樂</p>`;
+  $("card").hidden=false;$("share").hidden=false;$("msg").textContent="";file=null;
+  makeImage();
+  document.querySelectorAll("#signs button").forEach((b,n)=>b.setAttribute("aria-pressed",n===i));
+  $("card").scrollIntoView({behavior:"smooth"});
+}
+SIGNS.forEach(([icon,name,range],i)=>{const b=document.createElement("button");b.type="button";
+  b.setAttribute("aria-pressed",false);b.innerHTML=`<i>${icon}&#xFE0E;</i>${name}座<small>${range}</small>`;b.onclick=()=>show(i);$("signs").appendChild(b);});
+$("share").onclick=share;
+sky();
+</script>
+</body>
+</html>
