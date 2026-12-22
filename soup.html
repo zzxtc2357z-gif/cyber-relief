@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>厭世救星｜賽博解憂雜貨店</title>
+  <style>
+    :root {
+      --bg-cream: #fbf7f0;
+      --bg-warm: #f3ece1;
+      --surface: #ffffff;
+      --ink: #353835;
+      --muted: #6c726d;
+      --sage: #8aa899;
+      --sage-soft: #e6f0eb;
+      --butter: #e7cf8e;
+      --butter-soft: #fbf5e2;
+      --border: #e5ddd0;
+      --shadow: 0 12px 30px rgba(53, 56, 53, 0.08);
+      --radius-lg: 24px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(138, 168, 153, 0.15), transparent 38%),
+        radial-gradient(circle at 86% 18%, rgba(231, 207, 142, 0.22), transparent 40%),
+        var(--bg-cream);
+      color: var(--ink);
+      line-height: 1.7;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(10px);
+      background: rgba(251, 247, 240, 0.9);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .back-link:hover {
+      background: var(--bg-warm);
+      border-color: var(--sage);
+    }
+
+    .container {
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 20px 44px;
+      flex: 1;
+      text-align: center;
+    }
+
+    .hero { margin-bottom: 20px; }
+    .hero h1 { margin: 0 0 6px; font-size: clamp(1.7rem, 3.6vw, 2.2rem); }
+    .hero p { margin: 0 auto; max-width: 540px; color: var(--muted); }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 7px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      background: var(--bg-warm);
+      border-color: var(--sage);
+    }
+
+    .pill-btn.active {
+      background: var(--sage-soft);
+      border-color: var(--sage);
+      color: #3f594c;
+      font-weight: 700;
+    }
+
+    .card-wrap {
+      max-width: 520px;
+      margin: 0 auto 24px;
+    }
+
+    .quote-card {
+      background: var(--surface);
+      border: 2px solid var(--butter);
+      border-radius: var(--radius-lg);
+      padding: 28px 26px 24px;
+      box-shadow: var(--shadow);
+      min-height: 330px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .quote-card.fading {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    .mood-tag {
+      display: inline-block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: var(--sage-soft);
+      color: #466153;
+    }
+
+    .mood-tag.work { background: #e6f0eb; color: #466153; }
+    .mood-tag.social { background: #e8eff6; color: #435b72; }
+    .mood-tag.stuck { background: #fbf0e8; color: #8c5332; }
+    .mood-tag.money { background: var(--butter-soft); color: #6e5b27; }
+
+    .mascot-box {
+      margin: 12px 0 10px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mascot-img {
+      width: min(220px, 72%);
+      height: auto;
+      max-height: 150px;
+      object-fit: contain;
+      border-radius: 16px;
+      display: block;
+    }
+
+    .quote-text {
+      font-size: clamp(1.12rem, 2.5vw, 1.28rem);
+      font-weight: 700;
+      line-height: 1.65;
+      margin: 0 0 12px;
+      color: var(--ink);
+    }
+
+    .quote-note {
+      margin: 0 0 14px;
+      font-size: 0.94rem;
+      color: var(--muted);
+    }
+
+    .quote-footer-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #8f7a44;
+      letter-spacing: 0.03em;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      border: none;
+      background: var(--sage);
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 12px 26px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { filter: brightness(0.96); }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 11px 20px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover { background: var(--bg-warm); }
+
+    .copy-hint {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: #466153;
+      min-height: 1.2em;
+    }
+
+    footer {
+      background: var(--bg-warm);
+      border-top: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+
+    .footer-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      font-size: 0.86rem;
+      color: #4d4a43;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="back-link" href="https://zzxtc2357z-gif.github.io/cyber-relief/">← 回雜貨店首頁</a>
+      <strong>☕ 日常療癒區・厭世救星</strong>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>厭世救星</h1>
+      <p>心靈雞湯，累的時候來點輕鬆正能量，幫你補血回神。</p>
+    </section>
+
+    <div class="filter-row" id="filterRow" role="group" aria-label="情境篩選">
+      <button class="pill-btn active" type="button" data-mood="all">全部</button>
+      <button class="pill-btn" type="button" data-mood="work">上班厭世</button>
+      <button class="pill-btn" type="button" data-mood="social">社交耗電</button>
+      <button class="pill-btn" type="button" data-mood="stuck">進度卡關</button>
+      <button class="pill-btn" type="button" data-mood="money">存摺嘆氣</button>
+    </div>
+
+    <div class="card-wrap">
+      <article class="quote-card" id="quoteCard" aria-live="polite">
+        <span class="mood-tag work" id="moodTag">上班厭世</span>
+
+        <div class="mascot-box">
+          <!-- 建議將圖片存為 assets/hamster-tired.jpg（或依實際 repo 路徑調整） -->
+          <img
+            class="mascot-img"
+            src="assets/hamster-tired.jpg"
+            alt="戴眼鏡在靠墊上打盹、頭上有低電量圖示的小倉鼠"
+          />
+        </div>
+
+        <div>
+          <p class="quote-text" id="quoteText">「努力不一定會成功，但不努力真的會省下很多體力。」</p>
+          <p class="quote-note" id="quoteNote">今天先保底生存，明天的事交給明天的你。</p>
+        </div>
+
+        <div class="quote-footer-label">✦ 輕鬆補血・慢慢來 ✦</div>
+      </article>
+    </div>
+
+    <div class="actions">
+      <button class="btn-primary" type="button" id="nextBtn">✨ 換一句救濟</button>
+      <button class="btn-secondary" type="button" id="copyBtn">複製這句話</button>
+    </div>
+    <div class="copy-hint" id="copyHint"></div>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <strong>【溫馨提示】</strong>本功能僅供日常幽默與舒壓用途，不具任何心理諮商或專業建議。
+    </div>
+  </footer>
+
+  <script>
+    const QUOTES = [
+      // 一、上班厭世 (15)
+      { mood: "work", label: "上班厭世", text: "努力不一定會成功，但不努力真的會省下很多體力。", note: "今天先保底生存，明天的事交給明天的你。" },
+      { mood: "work", label: "上班厭世", text: "準時下班不是偷懶，是把系統還給原廠。", note: "鐘響了就讓大腦降級，不用自願加班。" },
+      { mood: "work", label: "上班厭世", text: "公文與會議像洋蔥，拆到最後通常只會讓人想哭。", note: "先處理最不會爆炸的那一件。" },
+      { mood: "work", label: "上班厭世", text: "我不是在發呆，我是在替公司做零碳排算力測試。", note: "給自己幾分鐘換氣。" },
+      { mood: "work", label: "上班厭世", text: "急件很多，但我的血條只有一條。", note: "該排隊的就排隊。" },
+      { mood: "work", label: "上班厭世", text: "薪水買的是我的時間，不包括我的情緒價值。", note: "偶爾關掉內心的客服模式。" },
+      { mood: "work", label: "上班厭世", text: "開會兩小時，結論是下次再開會。", note: "至少冷氣跟椅子都還算穩。" },
+      { mood: "work", label: "上班厭世", text: "同事說「順便」，通常代表這件事一點也不順便。", note: "記得先確認工時與邊界。" },
+      { mood: "work", label: "上班厭世", text: "每天都在期待週末，然後週末都在睡覺補血。", note: "能安穩補眠也是高效率。" },
+      { mood: "work", label: "上班厭世", text: "工作做不完不是我的錯，是時間長得不夠長。", note: "今天先把能存檔的存檔。" },
+      { mood: "work", label: "上班厭世", text: "我對公司的忠誠度，取決於準點響起的下班鐘。", note: "界線畫清楚，彼此都輕鬆。" },
+      { mood: "work", label: "上班厭世", text: "上班像在玩大地遊戲，關卡一直出，獎勵沒變多。", note: "先顧好體力值再過下一關。" },
+      { mood: "work", label: "上班厭世", text: "能用 Email 講完的事，就別拉進會議室坐牢。", note: "省下來的時間拿去喝口水。" },
+      { mood: "work", label: "上班厭世", text: "早上叫醒我的不是夢想，是鬧鐘跟全勤。", note: "願意出門已經算贏了一半。" },
+      { mood: "work", label: "上班厭世", text: "今天只要沒把系統弄崩、沒跟人吵架，就算安穩下莊。", note: "平安收工就是贏，把標準調回舒服的高度。" },
+
+      // 二、社交耗電 (15)
+      { mood: "social", label: "社交耗電", text: "已讀不回不是傲慢，是電池正在拒絕背景喚醒。", note: "能量低時先守住安靜。" },
+      { mood: "social", label: "社交耗電", text: "客套話講太多，連舌頭都會申請工傷。", note: "今天少解釋一句是一句。" },
+      { mood: "social", label: "社交耗電", text: "我對世界充滿善意，但對群組通知沒有。", note: "關掉提醒也是自我保護。" },
+      { mood: "social", label: "社交耗電", text: "能自己解決的尷尬，就別拉別人一起陪葬。", note: "允許自己退場休息。" },
+      { mood: "social", label: "社交耗電", text: "社交像吃到飽，夾太多只會撐到想吐。", note: "挑在乎的人互動就好。" },
+      { mood: "social", label: "社交耗電", text: "出門前覺得自己很行，出門十分鐘就想回家躺平。", note: "這叫正常人類的能量節流。" },
+      { mood: "social", label: "社交耗電", text: "微笑是需要耗電的，今天就先省電運作。", note: "不必隨時維持高能量人設。" },
+      { mood: "social", label: "社交耗電", text: "有些「改天約」，其實只是雙方都默契地不想動。", note: "聽懂就好，不用硬約。" },
+      { mood: "social", label: "社交耗電", text: "人多的地方容易缺氧，尤其是話題跟我無關的時候。", note: "適時放空也是一種禮貌。" },
+      { mood: "social", label: "社交耗電", text: "回訊息像在拆彈，想太久反而不知道怎麼按。", note: "簡單回個貼圖或「收到」也行。" },
+      { mood: "social", label: "社交耗電", text: "成年人的禮貌，就是不再追問對方為什麼突然安靜。", note: "給彼此留一點呼吸空間。" },
+      { mood: "social", label: "社交耗電", text: "並不是討厭所有人，只是今天想把額度留給自己。", note: "獨處是最高 CP 值的充電。" },
+      { mood: "social", label: "社交耗電", text: "聊得來是緣分，聊不來就當作彼此省話費。", note: "不用勉強接每一顆球。" },
+      { mood: "social", label: "社交耗電", text: "聚會最開心的時刻，通常是準備回家的那一刻。", note: "安全抵達家門就是小確幸。" },
+      { mood: "social", label: "社交耗電", text: "別把別人的已讀時間，拿來當作自我檢討的依據。", note: "每個人都有自己的步調。" },
+
+      // 三、進度卡關 (15)
+      { mood: "stuck", label: "進度卡關", text: "卡住不是退步，只是存檔點剛好設在魔王門前。", note: "喝口水再決定要不要重打。" },
+      { mood: "stuck", label: "進度卡關", text: "計畫趕不上變化，但至少你還站在場上。", note: "先把目標縮小一號。" },
+      { mood: "stuck", label: "進度卡關", text: "草稿會醜是正常的，不然要定稿幹嘛。", note: "先求有再求好。" },
+      { mood: "stuck", label: "進度卡關", text: "一直看進度條只會讓它看起來更慢。", note: "轉移視線五分鐘。" },
+      { mood: "stuck", label: "進度卡關", text: "這題先放生，等它自己長出答案。", note: "不硬鑽死胡同。" },
+      { mood: "stuck", label: "進度卡關", text: "拖延症不一定代表懶，有時候是大腦在提醒你沒電。", note: "先休息再切入最小一步。" },
+      { mood: "stuck", label: "進度卡關", text: "靈感像貓，你越叫它越不理你。", note: "去洗個澡或走一圈，它常自己跑出來。" },
+      { mood: "stuck", label: "進度卡關", text: "完成比完美重要，交出去比卡在桌面重要。", note: "先跨過 60 分的門檻。" },
+      { mood: "stuck", label: "進度卡關", text: "今天的錯誤，明天回頭看可能只是個小註腳。", note: "別把一時卡關放大成全盤皆輸。" },
+      { mood: "stuck", label: "進度卡關", text: "山不轉路轉，路不轉我就先席地野餐。", note: "卡住了就順勢喘口氣，暫停不代表放棄。" },
+      { mood: "stuck", label: "進度卡關", text: "每次打開空白文件，都像在跟自己的拖延對決。", note: "先亂打三行破冰就好。" },
+      { mood: "stuck", label: "進度卡關", text: "進度慢一點沒關係，只要方向沒有跑偏。", note: "慢慢走也算在抵達路上。" },
+      { mood: "stuck", label: "進度卡關", text: "別在半夜兩點做人生重大決定，手機划累了就睡覺。", note: "關掉螢幕先休息，睡飽後世界通常友善很多。" },
+      { mood: "stuck", label: "進度卡關", text: "有些瓶頸不是不夠努力，是方法該換一套。", note: "停下來問問自己能不能走捷徑。" },
+      { mood: "stuck", label: "進度卡關", text: "能把問題清楚講出來，其實已經解決一半。", note: "先寫在便條紙上看看。" },
+
+      // 四、存摺嘆氣 (15)
+      { mood: "money", label: "存摺嘆氣", text: "理性告訴我要記帳，感性告訴我先別看餘額。", note: "快樂要有邊界，但別用愧疚懲罰自己。" },
+      { mood: "money", label: "存摺嘆氣", text: "省錢不是委屈，是替未來的躺平買單。", note: "先把非必要購物車關掉。" },
+      { mood: "money", label: "存摺嘆氣", text: "手搖飲少喝一杯，離財富自由只差幾千杯。", note: "幽默一下就好，別太苛責。" },
+      { mood: "money", label: "存摺嘆氣", text: "今天沒亂花錢，就算在財務上小勝一局。", note: "守住預算就是成就。" },
+      { mood: "money", label: "存摺嘆氣", text: "帳單會來，但今天的晚餐還是要好好吃。", note: "顧好基本生活。" },
+      { mood: "money", label: "存摺嘆氣", text: "錢沒有不見，只是換了一種方式陪在你身邊。", note: "希望換來的是快樂而不是後悔。" },
+      { mood: "money", label: "存摺嘆氣", text: "每到月底，我就會學會用極簡主義過日子。", note: "其實也沒什麼不好，順便斷捨離。" },
+      { mood: "money", label: "存摺嘆氣", text: "購物車放滿沒結帳，算是一種零成本的心理療癒。", note: "睡一覺通常就不想買了。" },
+      { mood: "money", label: "存摺嘆氣", text: "發薪日像煙火，亮一下很快又歸於平靜。", note: "先把固定支出與儲蓄分出來。" },
+      { mood: "money", label: "存摺嘆氣", text: "不是我花太多，是東西自己長得太貴。", note: "挑真正會常用的買就好。" },
+      { mood: "money", label: "存摺嘆氣", text: "投資有賺有賠，最穩的報酬率是好好吃飯睡覺。", note: "身體才是最大的本錢。" },
+      { mood: "money", label: "存摺嘆氣", text: "看到免運門檻，腦袋就很容易自動開啟湊單模式。", note: "冷靜三秒再決定要不要按。" },
+      { mood: "money", label: "存摺嘆氣", text: "存錢像減肥，難在每次都要對抗當下的誘惑。", note: "偶爾破戒別自暴自棄。" },
+      { mood: "money", label: "存摺嘆氣", text: "現金流緊一點沒關係，先別讓焦慮透支。", note: "盤點好數字反而比較安心。" },
+      { mood: "money", label: "存摺嘆氣", text: "賺錢很辛苦，偶爾的小確幸是合理的獎賞。", note: "只要沒超過底線，就理直氣壯犒賞自己。" }
+    ];
+
+    let currentMood = "all";
+    let currentQuote = QUOTES[0];
+
+    const quoteCard = document.getElementById("quoteCard");
+    const moodTag = document.getElementById("moodTag");
+    const quoteText = document.getElementById("quoteText");
+    const quoteNote = document.getElementById("quoteNote");
+    const nextBtn = document.getElementById("nextBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const copyHint = document.getElementById("copyHint");
+    const filterButtons = document.querySelectorAll(".pill-btn");
+
+    function getPool() {
+      return currentMood === "all"
+        ? QUOTES
+        : QUOTES.filter((q) => q.mood === currentMood);
+    }
+
+    function showRandomQuote() {
+      const pool = getPool();
+      let next = pool[Math.floor(Math.random() * pool.length)];
+      if (pool.length > 1 && next.text === currentQuote.text) {
+        const idx = (pool.indexOf(next) + 1) % pool.length;
+        next = pool[idx];
+      }
+      currentQuote = next;
+      copyHint.textContent = "";
+
+      quoteCard.classList.add("fading");
+      setTimeout(() => {
+        moodTag.textContent = next.label;
+        moodTag.className = `mood-tag ${next.mood}`;
+        quoteText.textContent = `「${next.text}」`;
+        quoteNote.textContent = next.note;
+        quoteCard.classList.remove("fading");
+      }, 200);
+    }
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentMood = btn.dataset.mood;
+        showRandomQuote();
+      });
+    });
+
+    nextBtn.addEventListener("click", showRandomQuote);
+
+    copyBtn.addEventListener("click", async () => {
+      const content = `「${currentQuote.text}」\n${currentQuote.note}`;
+      try {
+        await navigator.clipboard.writeText(content);
+        copyHint.textContent = "已複製到剪貼簿";
+      } catch {
+        copyHint.textContent = "瀏覽器限制無法自動複製，請手動選取文字";
+      }
+    });
+  </script>
+</body>
+</html>
