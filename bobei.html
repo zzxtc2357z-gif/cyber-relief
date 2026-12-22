@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>線上大廟｜賽博解憂雜貨店</title>
+<style>
+:root{--bg:#fbf7f0;--ink:#353835;--muted:#6c726d;--red:#a63a2e;--gold:#d9a93c;--border:#e5ddd0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.7}
+header{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;max-width:760px;margin:auto;padding:12px 16px}
+header a{color:var(--ink);text-decoration:none;font-weight:700;background:#fff;border:1px solid var(--border);border-radius:99px;padding:5px 14px}
+main{max-width:760px;margin:auto;padding:8px 16px 32px;text-align:center}
+h1{font-family:"Noto Serif TC",serif;color:var(--red);margin:8px 0;font-size:2.1rem}
+.lead{color:var(--muted);max-width:30em;margin:0 auto 20px}
+.gods{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.god{width:108px;background:#fff;border:2px solid var(--border);border-radius:60px 60px 14px 14px;padding:8px;cursor:pointer;font:700 .9rem inherit;color:var(--ink)}
+.god[aria-pressed=true]{border-color:var(--red);background:#fdf0dc;color:var(--red)}
+.pic{position:relative;display:grid;place-items:center;width:84px;height:84px;margin:0 auto 4px;border-radius:50%;background:#f3ece1;font-size:2.2rem;overflow:hidden}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.altar{margin-top:20px;background:radial-gradient(circle at 50% 100%,#f4dfc0,#fff 75%);border:2px solid var(--gold);border-radius:24px;padding:20px 12px}
+.cups{display:flex;justify-content:center;gap:36px;height:170px;align-items:flex-end;background:none;border:0;width:100%;cursor:pointer}
+.cup{width:110px;height:58px;filter:drop-shadow(0 8px 4px #0003)}
+.cup.toss{animation:toss 1.1s ease-in-out}
+.cup:last-child.toss{animation-duration:1.25s}
+.cups.laugh .cup{animation:wobble .25s 6 alternate}
+@keyframes toss{45%{transform:translateY(-105px) rotate(540deg) scaleY(.3)}100%{transform:translateY(0) rotate(1080deg)}}
+@keyframes wobble{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+#go{margin-top:16px;background:var(--red);color:#fff;border:0;border-radius:99px;padding:12px 40px;font-size:1.1rem;font-weight:700;cursor:pointer}
+#go:disabled{opacity:.55}
+#result{min-height:160px;margin-top:14px}
+.big{font-family:"Noto Serif TC",serif;font-weight:900;margin:0;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.holy .big{font-size:clamp(3.4rem,15vw,5.5rem);color:var(--red);text-shadow:0 0 18px var(--gold),3px 3px 0 #f6d77c}
+.laughs .big{font-size:2.6rem;color:#a66a1f}
+.yin .big{font-size:2.6rem;color:#546477}
+@keyframes pop{from{transform:scale(.2);opacity:0}}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+footer{font-size:.85rem;color:var(--muted);text-align:center;padding:16px;background:#f3ece1}
+@media(prefers-reduced-motion:reduce){.cup,.cups .cup,.big{animation:none!important}}
+</style>
+</head>
+<body>
+<header><a href="https://zzxtc2357z-gif.github.io/cyber-relief/">← 回雜貨店首頁</a><strong>🔮 玄學探索區・線上大廟</strong></header>
+<main>
+<h1>線上大廟</h1>
+<p class="lead">心誠則靈，線上也通！選一位想請教的神明，在心裡默念你的是非題，然後擲出聖筊。</p>
+<div class="gods" id="gods"></div>
+<section class="altar">
+<button class="cups" id="cups" type="button" aria-label="擲筊"></button>
+<button id="go" type="button">擲筊</button>
+<div id="result" aria-live="polite"></div>
+</section>
+</main>
+<footer>【溫馨提示】本功能僅供娛樂與舒壓，不代表任何宗教裁決，重大決定請多方評估。</footer>
+<canvas id="fx"></canvas>
+<script>
+// 音檔：上傳同名檔案到同一層資料夾即可生效
+const SOUND_THROW = "bobei-throw.mp3";
+const SOUND_WIN = "bobei-win.mp3";
+// 神明圖片：img 欄位是檔名，建議 600×600 正方形
+const GODS = [
+ {name:"月老",icon:"🧵",img:"god-yuelao.jpeg",
+  holy:["紅線這端拉得很穩，可以勇敢一點。", "點頭了，先從一句問候開始。", "緣分亮綠燈，記得也要聽對方的意思。", "這步走得，笑著去就好。", "時機正好，把心意好好說出口。", "可以，真誠比花招管用。"],
+  laugh:["你是在問對方，還是在問自己呀？", "紅線打結了，把問題問清楚一點。", "想太多啦，先去喝杯茶。", "呵呵，心裡早就偷偷有答案了吧？", "這問法太繞，一次問一件事就好。", "先別急，你自己喜歡的是什麼？"],
+  yin:["這條線先別硬拉，緩一緩。", "時機未到，先把自己照顧好。", "別急著衝，再看清楚些。", "勉強來的不甜，放鬆手吧。", "眼前這步先停下，好的不怕晚。", "今天不宜表白，改日再議。"]},
+ {name:"關聖帝君",icon:"⚔️",img:"god-guangong.jpeg",
+  holy:["行得正，就放手去做。", "准了。說到，就要做到。", "此事可行，白紙黑字寫清楚。", "可。光明正大，不必猶豫。", "去吧，守住信用便是。", "此路走得，有始更要有終。"],
+  laugh:["條件都講清楚了嗎？", "問得含糊，想明白再來。", "功課未做，何必急著問？", "你心中自有是非，且問問自己。", "一事一問，不可混為一談。", "哈哈，此事何須猶疑至此？"],
+  yin:["此事暫緩，再查證一次。", "合作之事，先別急著簽。", "講義氣，也要看清對象。", "不可。衝動行事，必有疏漏。", "時候未到，沉住氣。", "利字當前，先想想義字。"]},
+ {name:"土地公",icon:"🌾",img:"god-tudigong.jpeg",
+  holy:["好啦好啦，腳踏實地去做。", "可以喔，小財小運慢慢累積。", "這事我罩得到，去吧。", "行！記得吃飽再出門。", "不錯喔，一步一步來就穩了。", "准你啦，也別忘了厝邊好鄰居。"],
+  laugh:["呵呵，這題也要問喔？", "你心裡早有底了吧。", "歹勢，沒聽清楚，再講一次。", "問得太急啦，坐下來喘口氣。", "哎唷，你自己講講看，想不想嘛？", "換個問法，老人家比較聽得懂。"],
+  yin:["荷包先收好，改天再說。", "路還沒鋪平，先等等。", "省著點啦，不急這一回。", "先不要，聽老人言沒吃虧。", "這攤水有點深，別踩下去。", "今天歇一歇，明天再打算。"]},
+ {name:"文昌帝君",icon:"📚",img:"god-wenchang.jpeg",
+  holy:["方向對了，翻開書就是好的開始。", "准了，但考卷還是要自己寫。", "可以報名，記得排好進度。", "可行，一日一頁，自有所成。", "此志甚好，持之以恆。", "去吧，下筆前先把題目看清。"],
+  laugh:["書看到第幾頁了？", "題意不清，請重新審題。", "答案或許就在你的筆記裡。", "此題你已會解，何必再問？", "一題一答，莫要貪多。", "呵呵，是想問事，還是想拖延讀書？"],
+  yin:["準備尚未周全，再複習一輪。", "先別急著交卷。", "手機放遠一些，靜心再議。", "此時不宜，先打好根基。", "欲速則不達，緩緩圖之。", "計畫仍有漏洞，再訂正一遍。"]},
+ {name:"媽祖娘娘",icon:"🌊",img:"god-mazu.jpeg",
+  holy:["風平浪靜，安心啟程。", "好，出門記得注意安全。", "順風順水，照你的步調走。", "放心去吧，記得向家人報聲平安。", "可以的，孩子，踏穩每一步。", "時候到了，安心前行。"],
+  laugh:["是不是只想聽好聽的話呀？", "浪花太大沒聽清，換個問法。", "先深呼吸，再慢慢問。", "孩子，你心裡其實明白的。", "一次問一件事，不急。", "笑一笑，事情沒有你想的那麼糟。"],
+  yin:["先靠港休息，晚點再出發。", "這趟緩一緩，多留點餘裕。", "別勉強自己。", "風浪未定，再等一等。", "眼下不宜，先顧好身子。", "回頭看看，還有事情沒準備好。"]}
+];
+const $=id=>document.getElementById(id);
+let god=GODS[0], busy=false;
+
+GODS.forEach((g,i)=>{
+  const b=document.createElement("button");
+  b.type="button"; b.className="god"; b.setAttribute("aria-pressed",i===0);
+  b.innerHTML=`<span class="pic">${g.icon}<img src="${g.img}" alt="" onerror="this.remove()"></span>${g.name}`;
+  b.onclick=()=>{ if(busy)return; god=g;
+    document.querySelectorAll(".god").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    $("result").innerHTML=""; };
+  $("gods").appendChild(b);
+});
+
+// flat=true 為平面（淺色），false 為凸面（紅色）
+const cup=(flat,flip)=>`<svg class="cup" viewBox="0 0 110 58" aria-hidden="true"><g ${flip?'transform="translate(110 0) scale(-1 1)"':''}>
+<path d="M4 14Q55 -8 106 14Q94 56 55 56T4 14Z" fill="${flat?'#e9a37e':'#a62f25'}" stroke="#6e1d16" stroke-width="3"/>
+${flat?'<path d="M14 16Q55 3 96 16Q55 30 14 16Z" fill="#f3c3a2"/>':'<path d="M20 25Q42 46 72 44" fill="none" stroke="#e8776a" stroke-width="6" stroke-linecap="round"/>'}</g></svg>`;
+$("cups").innerHTML=cup(false,false)+cup(false,true);
+
+const play=src=>new Audio(src).play().catch(()=>{}); // 沒有音檔時安靜略過
+
+function toss(){
+  if(busy)return; busy=true; $("go").disabled=true; stopFx();
+  const a=Math.random()<.5, b=Math.random()<.5;
+  $("result").innerHTML=""; $("cups").classList.remove("laugh");
+  $("cups").innerHTML=cup(a,false)+cup(b,true);
+  document.querySelectorAll(".cup").forEach(c=>c.classList.add("toss"));
+  play(SOUND_THROW);
+  setTimeout(()=>{
+    document.querySelectorAll(".cup").forEach(c=>c.classList.remove("toss"));
+    const type=a!==b?"holy":a?"laugh":"yin";
+    const info={holy:["holy","聖筊","神明應允！"],laugh:["laughs","笑筊","再想想，換個問法。"],yin:["yin","陰筊","暫時不宜，緩一緩。"]}[type];
+    const list=god[type];
+    $("result").innerHTML=`<div class="${info[0]}"><p class="big">${info[1]}</p><strong>${info[2]}</strong><p>${list[Math.floor(Math.random()*list.length)]}</p></div>`;
+    if(type==="holy"){play(SOUND_WIN);fireworks();}
+    if(type==="laugh")$("cups").classList.add("laugh");
+    busy=false; $("go").disabled=false; $("go").textContent="再擲一次";
+  },1300);
+}
+$("go").onclick=toss; $("cups").onclick=toss;
+
+const cv=$("fx"), cx=cv.getContext("2d");
+let raf=0;
+function stopFx(){cancelAnimationFrame(raf);cx.clearRect(0,0,cv.width,cv.height);}
+function fireworks(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  cv.width=innerWidth; cv.height=innerHeight;
+  let parts=[], f=0;
+  const colors=["#e5483b","#f2b824","#ff7aa2","#4bb6a5","#7d6bd6"];
+  (function frame(){
+    if(f<100 && f%18===0){
+      const x=cv.width*(.15+Math.random()*.7), y=cv.height*(.15+Math.random()*.45), c=colors[Math.floor(Math.random()*5)];
+      for(let i=0;i<60;i++){const t=Math.PI*2*i/60, s=2+Math.random()*4;
+        parts.push({x,y,vx:Math.cos(t)*s,vy:Math.sin(t)*s,life:60,c});}
+    }
+    cx.clearRect(0,0,cv.width,cv.height);
+    parts=parts.filter(p=>p.life-->0);
+    for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.07;p.vx*=.97;
+      cx.globalAlpha=p.life/60;cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,3,0,7);cx.fill();}
+    f++;
+    if(f<100||parts.length)raf=requestAnimationFrame(frame);
+  })();
+}
+</script>
+</body>
+</html>
