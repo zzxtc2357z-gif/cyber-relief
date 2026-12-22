@@ -35,6 +35,8 @@ h1{color:var(--night);margin:6px 0;font-size:2rem}
 footer{font-size:.85rem;color:var(--muted);text-align:center;padding:16px;background:#f3ece1}
 #share{margin-top:12px;background:var(--night);color:#fff;border:0;border-radius:99px;padding:11px 32px;font:700 1rem inherit;cursor:pointer}
 #share:disabled{opacity:.6}
+.signs i{position:relative;width:64px;height:64px;margin:0 auto;line-height:64px}
+.signs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;background:#fff}
 </style>
 </head>
 <body>
@@ -52,6 +54,7 @@ footer{font-size:.85rem;color:var(--muted);text-align:center;padding:16px;backgr
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script>
 const SIGNS=[["♈","牡羊","3/21–4/19"],["♉","金牛","4/20–5/20"],["♊","雙子","5/21–6/21"],["♋","巨蟹","6/22–7/22"],["♌","獅子","7/23–8/22"],["♍","處女","8/23–9/22"],["♎","天秤","9/23–10/23"],["♏","天蠍","10/24–11/21"],["♐","射手","11/22–12/21"],["♑","摩羯","12/22–1/19"],["♒","水瓶","1/20–2/18"],["♓","雙魚","2/19–3/20"]];
+const IMG="aries taurus gemini cancer leo virgo libra scorpio sagittarius capricorn aquarius pisces".split(" ");
 const WEATHER=[["☀️ 晴朗無雲","適合把卡住的小事清一清。"],["🌤 多雲時晴","慢慢來，好事會露臉。"],["☁️ 陰天","不用勉強熱情，穩穩過就好。"],["🌧 局部小雨","心情帶把傘，說話留點餘地。"],["🌈 雨後彩虹","昨天的悶，今天有機會散開。"],["🍃 微風舒爽","適合整理桌面，也整理心情。"],["🌫 晨間有霧","看不清的事先別急著下結論。"],["⛈ 偶有雷聲","回話前先數三秒。"],["❄️ 涼意明顯","對自己和別人都暖一點。"],["🌙 星光穩定","早點收工，今晚適合放空。"],["🌬 風有點大","計畫可能轉彎，保留彈性。"],["🌻 陽光普照","一句謝謝會很有力量。"]];
 const OVERALL=`節奏順順的，先完成一件小事會很有成就感。
 適合收尾，拖著的清單可以劃掉一項。
@@ -257,7 +260,7 @@ function show(i){
   $("card").scrollIntoView({behavior:"smooth"});
 }
 SIGNS.forEach(([icon,name,range],i)=>{const b=document.createElement("button");b.type="button";
-  b.setAttribute("aria-pressed",false);b.innerHTML=`<i>${icon}&#xFE0E;</i>${name}座<small>${range}</small>`;b.onclick=()=>show(i);$("signs").appendChild(b);});
+  b.setAttribute("aria-pressed",false);b.innerHTML=`<i>${icon}&#xFE0E;<img src="zodiac-${IMG[i]}.jpg" alt="" onerror="this.remove()"></i>${name}座<small>${range}</small>`;b.onclick=()=>show(i);$("signs").appendChild(b);});
 $("share").onclick=share;
 sky();
 </script>
