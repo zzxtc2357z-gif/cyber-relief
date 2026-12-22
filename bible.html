@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>曠野微光｜賽博解憂雜貨店</title>
+  <style>
+    :root {
+      --bg-cream: #fbf7f0;
+      --bg-warm: #f3ece1;
+      --surface: #ffffff;
+      --ink: #353835;
+      --muted: #6c726d;
+      --sage: #8aa899;
+      --sage-soft: #e6f0eb;
+      --butter: #e7cf8e;
+      --butter-soft: #fbf5e2;
+      --border: #e5ddd0;
+      --shadow: 0 12px 30px rgba(53, 56, 53, 0.08);
+      --radius-lg: 24px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(138, 168, 153, 0.15), transparent 38%),
+        radial-gradient(circle at 86% 18%, rgba(231, 207, 142, 0.22), transparent 40%),
+        var(--bg-cream);
+      color: var(--ink);
+      line-height: 1.7;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(10px);
+      background: rgba(251, 247, 240, 0.9);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .back-link:hover {
+      background: var(--bg-warm);
+      border-color: var(--sage);
+    }
+
+    .container {
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 20px 44px;
+      flex: 1;
+      text-align: center;
+    }
+
+    .hero { margin-bottom: 20px; }
+    .hero h1 { margin: 0 0 6px; font-size: clamp(1.7rem, 3.6vw, 2.2rem); }
+    .hero p { margin: 0 auto; max-width: 540px; color: var(--muted); }
+
+    /* 狀態篩選列 */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 7px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      background: var(--bg-warm);
+      border-color: var(--sage);
+    }
+
+    .pill-btn.active {
+      background: var(--sage-soft);
+      border-color: var(--sage);
+      color: #3f594c;
+      font-weight: 700;
+    }
+
+    /* 經文卡片 */
+    .card-wrap {
+      max-width: 520px;
+      margin: 0 auto 24px;
+    }
+
+    .verse-card {
+      background: var(--surface);
+      border: 2px solid var(--butter);
+      border-radius: var(--radius-lg);
+      padding: 28px 26px 24px;
+      box-shadow: var(--shadow);
+      min-height: 330px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .verse-card.fading {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    .mood-tag {
+      display: inline-block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: var(--sage-soft);
+      color: #466153;
+    }
+
+    .mood-tag.tired { background: #e6f0eb; color: #466153; }
+    .mood-tag.anxious { background: #e8eff6; color: #435b72; }
+    .mood-tag.lost { background: #fbf0e8; color: #8c5332; }
+    .mood-tag.grateful { background: var(--butter-soft); color: #6e5b27; }
+
+    .lamp-box {
+      margin: 12px 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .verse-text {
+      font-size: clamp(1.12rem, 2.5vw, 1.28rem);
+      font-weight: 700;
+      line-height: 1.65;
+      margin: 0 0 12px;
+      color: var(--ink);
+    }
+
+    .verse-note {
+      margin: 0 0 14px;
+      font-size: 0.94rem;
+      color: var(--muted);
+    }
+
+    .verse-ref {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #8f7a44;
+      letter-spacing: 0.03em;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      border: none;
+      background: var(--sage);
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 12px 26px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { filter: brightness(0.96); }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 11px 20px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover { background: var(--bg-warm); }
+
+    .copy-hint {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: #466153;
+      min-height: 1.2em;
+    }
+
+    footer {
+      background: var(--bg-warm);
+      border-top: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+
+    .footer-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      font-size: 0.86rem;
+      color: #4d4a43;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="back-link" href="https://zzxtc2357z-gif.github.io/cyber-relief/">← 回雜貨店首頁</a>
+      <strong>🙏 信仰尋求區・曠野微光</strong>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>曠野微光</h1>
+      <p>聖經典籍・依狀態領受，挑一段適合今天的短句。</p>
+    </section>
+
+    <div class="filter-row" id="filterRow" role="group" aria-label="狀態篩選">
+      <button class="pill-btn active" type="button" data-mood="all">全部</button>
+      <button class="pill-btn" type="button" data-mood="tired">疲憊</button>
+      <button class="pill-btn" type="button" data-mood="anxious">焦慮</button>
+      <button class="pill-btn" type="button" data-mood="lost">迷惘</button>
+      <button class="pill-btn" type="button" data-mood="grateful">感恩</button>
+    </div>
+
+    <div class="card-wrap">
+      <article class="verse-card" id="verseCard" aria-live="polite">
+        <span class="mood-tag tired" id="moodTag">疲憊</span>
+
+        <div class="lamp-box" aria-hidden="true">
+          <svg viewBox="0 0 100 100" width="76" height="76">
+            <path d="M36 30 Q50 18 64 30" fill="none" stroke="#9e8752" stroke-width="3" stroke-linecap="round"/>
+            <rect x="30" y="30" width="40" height="46" rx="12" fill="#fbf5e2" stroke="#9e8752" stroke-width="3"/>
+            <path d="M50 42 C56 50, 56 58, 50 62 C44 58, 44 50, 50 42 Z" fill="#e7b965"/>
+            <circle cx="50" cy="54" r="14" fill="#f7de9c" opacity="0.35"/>
+            <rect x="26" y="76" width="48" height="7" rx="3.5" fill="#d5c18f"/>
+            <path d="M18 46 L12 43 M82 46 L88 43 M22 60 L15 62 M78 60 L85 62" stroke="#d9bd79" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <div>
+          <p class="verse-text" id="verseText">「凡勞苦擔重擔的人，可以到我這裡來，我就使你們得安息。」</p>
+          <p class="verse-note" id="verseNote">不用急著撐住，今天先把自己放回安全的地方。</p>
+        </div>
+
+        <div class="verse-ref" id="verseRef">✦ 馬太福音 11:28 ✦</div>
+      </article>
+    </div>
+
+    <div class="actions">
+      <button class="btn-primary" type="button" id="nextBtn">✨ 換一句領受</button>
+      <button class="btn-secondary" type="button" id="copyBtn">複製這段經文</button>
+    </div>
+    <div class="copy-hint" id="copyHint"></div>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <strong>【溫馨提示】</strong>本功能僅供參考、靜心與日常閱讀用途，不具任何宗教效力或專業建議。
+    </div>
+  </footer>
+
+  <script>
+    const VERSES = [
+      // 一、疲憊 (15)
+      { mood: "tired", label: "疲憊", ref: "馬太福音 11:28", text: "凡勞苦擔重擔的人，可以到我這裡來，我就使你們得安息。", note: "不用急著撐住，今天先把自己放回安全的地方。" },
+      { mood: "tired", label: "疲憊", ref: "以賽亞書 30:15", text: "你們得救在乎歸回安息；你們得力在乎平靜安穩。", note: "休息不是停擺，是讓自己重新有空間呼吸。" },
+      { mood: "tired", label: "疲憊", ref: "詩篇 23:2", text: "他使我躺臥在青草地上，領我在可安歇的水邊。", note: "允許自己慢下來，不需要每一刻都在奔跑。" },
+      { mood: "tired", label: "疲憊", ref: "哥林多後書 12:9", text: "我的恩典夠你用的，因為我的能力是在人的軟弱上顯得完全。", note: "狀態不好也沒關係，撐到今天已經很不容易。" },
+      { mood: "tired", label: "疲憊", ref: "出埃及記 33:14", text: "我必親自和你同去，使你得安息。", note: "就算行程很滿，心裡還是可以留一塊不用交卷的空地。" },
+      { mood: "tired", label: "疲憊", ref: "詩篇 62:1", text: "我的心默默無聲，專等候神；我的救恩是從他而來。", note: "先把音量調小，不用急著對每件事表態。" },
+      { mood: "tired", label: "疲憊", ref: "馬可福音 6:31", text: "你們來，同我暗暗地到曠野地方去歇一歇。", note: "抽離一下群組與待辦清單，短暫退場很正常。" },
+      { mood: "tired", label: "疲憊", ref: "詩篇 127:2", text: "你們清晨早起，夜晚安歇，吃勞碌得來的飯，本是枉然；惟有耶和華所親愛的，必叫他安然睡覺。", note: "熬夜硬拚不會自動換來圓滿，該睡就睡。" },
+      { mood: "tired", label: "疲憊", ref: "加拉太書 6:9", text: "我們行善，不可喪志；若不灰心，到了時候就要收成。", note: "累的時候先記住起點，不必一次算總帳。" },
+      { mood: "tired", label: "疲憊", ref: "詩篇 4:8", text: "我必安然躺下睡覺，因為惟有你耶和華使我安然居住。", note: "今天的進度就到這裡，剩下的交給明天。" },
+      { mood: "tired", label: "疲憊", ref: "以賽亞書 40:29", text: "疲乏的，他賜能力；軟弱的，他加力量。", note: "承認自己沒電，是補電的第一步。" },
+      { mood: "tired", label: "疲憊", ref: "耶利米書 31:25", text: "疲乏的人，我使他飽足；愁煩的人，我使他精神爽利。", note: "吃頓熱的、喝口水，身體先回溫再說。" },
+      { mood: "tired", label: "疲憊", ref: "申命記 33:27", text: "永生的神是你的居所；他永久的膀臂在你以下。", note: "不用靠意志力硬撐到底，偶爾有人接住就好。" },
+      { mood: "tired", label: "疲憊", ref: "詩篇 91:1", text: "住在至隱密處的，必住在全能者的蔭下。", note: "找一個讓肩膀掉下來的角落坐一下。" },
+      { mood: "tired", label: "疲憊", ref: "帖撒羅尼迦前書 4:11", text: "又要立志作安靜人，辦自己的事，親手做工。", note: "把焦點收斂回自己手上能顧好的那一點。" },
+
+      // 二、焦慮 (15)
+      { mood: "anxious", label: "焦慮", ref: "馬太福音 6:34", text: "所以，不要為明天憂慮，因為明天自有明天的憂慮；一天的難處一天當就夠了。", note: "先把眼前的這一小時過好就好。" },
+      { mood: "anxious", label: "焦慮", ref: "彼得前書 5:7", text: "你們要將一切的憂慮卸給神，因為他顧念你們。", note: "有些事不用全扛在自己肩上。" },
+      { mood: "anxious", label: "焦慮", ref: "腓立比書 4:6", text: "應當一無掛慮，只要凡事藉著禱告、祈求，和感謝，將你們所要的告訴神。", note: "把腦中的雜訊先倒出來，心會安靜很多。" },
+      { mood: "anxious", label: "焦慮", ref: "約翰福音 14:27", text: "我留下平安給你們；我將我的平安賜給你們。", note: "外面很吵的時候，你依然可以先安頓好自己。" },
+      { mood: "anxious", label: "焦慮", ref: "詩篇 56:3", text: "我懼怕的時候要倚靠你。", note: "怕是正常的訊號，不代表你已經輸了。" },
+      { mood: "anxious", label: "焦慮", ref: "詩篇 46:1", text: "神是我們的避難所，是我們的力量，是我們在患難中隨時的幫助。", note: "先求穩、再求快，慌亂時最容易做錯決定。" },
+      { mood: "anxious", label: "焦慮", ref: "以賽亞書 26:3", text: "堅心倚賴你的，你必保守他十分平安，因為他倚靠你。", note: "把注意力拉回呼吸與當下，別跟著想像跑劇本。" },
+      { mood: "anxious", label: "焦慮", ref: "詩篇 34:4", text: "我曾尋求耶和華，他就應允我，救我脫離了一切的恐懼。", note: "把擔心的事寫下來，通常會比腦補小一半。" },
+      { mood: "anxious", label: "焦慮", ref: "路加福音 12:25", text: "你們哪一個能用思慮使壽數多加一刻呢？", note: "過度擔心不會讓事情變順利，只會先耗光體力。" },
+      { mood: "anxious", label: "焦慮", ref: "約翰一書 4:18", text: "愛裡沒有懼怕；愛既完全，就把懼怕除去。", note: "少一點自我苛責，壓力會鬆動不少。" },
+      { mood: "anxious", label: "焦慮", ref: "詩篇 37:5", text: "當將你的事交託耶和華，並倚靠他，他就必成全。", note: "盡了本分之後，剩下的結果允許它慢慢顯影。" },
+      { mood: "anxious", label: "焦慮", ref: "那鴻書 1:7", text: "耶和華本為善，在患難的日子為人的保障。", note: "風雨來的時候，先找掩蔽而不是硬衝。" },
+      { mood: "anxious", label: "焦慮", ref: "腓立比書 4:7", text: "神所賜、出人意外的平安必在基督耶穌裡保守你們的心懷意念。", note: "有些安穩不是算得出來的，是靜下來才感覺得到。" },
+      { mood: "anxious", label: "焦慮", ref: "詩篇 121:1-2", text: "我要向山舉目；我的幫助從何而來？我的幫助從造天地的耶和華而來。", note: "抬頭看看遠一點的地方，眼前的卡關沒那麼大。" },
+      { mood: "anxious", label: "焦慮", ref: "約書亞記 1:9", text: "當剛強壯膽！不要懼怕，也不要驚惶。", note: "不用很有把握才開始，先踏出第一步再調整。" },
+
+      // 三、迷惘 (15)
+      { mood: "lost", label: "迷惘", ref: "詩篇 119:105", text: "你的話是我腳前的燈，是我路上的光。", note: "看不見終點沒關係，先看清下一步就好。" },
+      { mood: "lost", label: "迷惘", ref: "箴言 16:9", text: "人心籌算自己的道路；惟耶和華指引他的腳步。", note: "計畫趕不上變化時，不代表你走錯路。" },
+      { mood: "lost", label: "迷惘", ref: "以賽亞書 41:10", text: "你不要害怕，因為我與你同在；不要驚惶，因為我是你的神。", note: "就算還沒想清楚答案，也不用一個人硬撐。" },
+      { mood: "lost", label: "迷惘", ref: "箴言 3:5-6", text: "你要專心仰賴耶和華，不可倚靠自己的聰明，在你一切所行的事上都要認定他，他必指引你的路。", note: "算不出來的時候，先誠實承認「我還在看」。" },
+      { mood: "lost", label: "迷惘", ref: "耶利米書 29:11", text: "我知道我向你們所懷的意念是賜平安的意念，不是降災禍的意念，要叫你們末後有指望。", note: "岔路不一定全是浪費，有時候是在換視角。" },
+      { mood: "lost", label: "迷惘", ref: "詩篇 32:8", text: "我要教導你，指示你當行的路；我要定睛在你身上勸戒你。", note: "慢一點做決定，往往比急著選邊站更安全。" },
+      { mood: "lost", label: "迷惘", ref: "以賽亞書 30:21", text: "你或向左或向右，你必聽見後邊有聲音說：「這是正路，要行在其間。」", note: "先聽聽內心最踏實的那個聲音。" },
+      { mood: "lost", label: "迷惘", ref: "傳道書 3:1", text: "凡事都有定期，天下萬務都有定時。", note: "還沒輪到開花的時候，先顧好土就好。" },
+      { mood: "lost", label: "迷惘", ref: "詩篇 25:4-5", text: "耶和華啊，求你將你的道指示我，將你的路教訓我。求你以你的真理引導我，教訓我。", note: "把問題拆小，一次只問一個方向。" },
+      { mood: "lost", label: "迷惘", ref: "約翰福音 8:12", text: "我是世界的光。跟從我的，就不在黑暗裡走，必要得著生命的光。", note: "霧很濃的時候，放慢車速比按喇叭有用。" },
+      { mood: "lost", label: "迷惘", ref: "箴言 19:21", text: "人心多有計謀；惟有耶和華的籌算才能立定。", note: "允許原本的劇本被改寫，生活常有驚喜。" },
+      { mood: "lost", label: "迷惘", ref: "哥林多前書 13:12", text: "我們如今彷彿對著鏡子觀看，模糊不清。", note: "看糊的時候別急著下定論，時間會把對焦補回來。" },
+      { mood: "lost", label: "迷惘", ref: "詩篇 37:23", text: "義人的腳步被耶和華立定；他的道路，耶和華也喜愛。", note: "只要沒有偏離底線，繞一點路也算在路上。" },
+      { mood: "lost", label: "迷惘", ref: "希伯來書 11:1", text: "信就是所望之事的實底，是未見之事的確據。", note: "在還沒看到成果前，先相信自己的努力有重量。" },
+      { mood: "lost", label: "迷惘", ref: "詩篇 143:8", text: "求你使我清晨得聽你慈愛之言，因我倚靠你；求你使我知道當行的路。", note: "睡醒後再重新對齊一次今天想守住的原則。" },
+
+      // 四、感恩 (15)
+      { mood: "grateful", label: "感恩", ref: "帖撒羅尼迦前書 5:18", text: "凡事謝恩；因為這是神在基督耶穌裡向你們所定的旨意。", note: "哪怕今天只是喝到一杯喜歡的飲料，也值得記一下。" },
+      { mood: "grateful", label: "感恩", ref: "詩篇 136:1", text: "你們要稱謝耶和華，因他本為善；他的慈愛永遠長存。", note: "回頭看一眼，很多難關其實都已經走過來了。" },
+      { mood: "grateful", label: "感恩", ref: "詩篇 118:24", text: "這是耶和華所定的日子，我們在其中要高興歡喜。", note: "今天不用完美，有值得笑一下的瞬間就算賺到。" },
+      { mood: "grateful", label: "感恩", ref: "雅各書 1:17", text: "各樣美善的恩賜和各樣全備的賞賜都是從上頭來的。", note: "留意身邊那些不用費力就能擁有的人事物。" },
+      { mood: "grateful", label: "感恩", ref: "詩篇 103:2", text: "我的心哪，你要稱頌耶和華，不可忘記他的一切恩惠。", note: "在習慣抱怨之前，先盤點一件沒出包的小事。" },
+      { mood: "grateful", label: "感恩", ref: "詩篇 107:1", text: "你們要稱謝耶和華，因他本為善；他的慈愛永遠長存。", note: "能平安收工、準時回家，本身就是一份禮物。" },
+      { mood: "grateful", label: "感恩", ref: "歌羅西書 3:15", text: "又要叫基督的平安在你們心裡作主……且要存感謝的心。", note: "把感謝當成收尾動作，情緒會比較不容易卡住。" },
+      { mood: "grateful", label: "感恩", ref: "詩篇 9:1", text: "我要一心稱謝耶和華；我要述說你一切奇妙的作為。", note: "把今天幫過你的人記在心裡，哪怕只是一句回覆。" },
+      { mood: "grateful", label: "感恩", ref: "路加福音 1:49", text: "那有權能的，為我成就了大事；他的名為聖。", note: "有些看似平凡的順遂，其實是很多條件剛好對齊。" },
+      { mood: "grateful", label: "感恩", ref: "詩篇 28:7", text: "耶和華是我的力量，是我的盾牌；我心裡倚靠他就得幫助。", note: "回想一下撐過去的那幾次，你比自己想像的耐打。" },
+      { mood: "grateful", label: "感恩", ref: "以弗所書 5:20", text: "凡事要奉我們主耶穌基督的名常常感謝父神。", note: "不只是大事才值得謝，順手的小幸運也算數。" },
+      { mood: "grateful", label: "感恩", ref: "詩篇 30:11-12", text: "你已將我的哀哭變為跳舞……好叫我的靈歌頌你，並不住聲。", note: "低潮退去之後，記得留一點空間給輕鬆。" },
+      { mood: "grateful", label: "感恩", ref: "腓立比書 1:3", text: "我每逢想念你們，就感謝我的神。", note: "想到某個讓人安心的人時，順手傳個問候也很好。" },
+      { mood: "grateful", label: "感恩", ref: "詩篇 65:11", text: "你以恩典為年歲的冠冕；你的路徑都滴下脂油。", note: "把眼光放寬一點，這一年其實留下不少養分。" },
+      { mood: "grateful", label: "感恩", ref: "希伯來書 12:28", text: "所以我們既得了不能震動的國，就當感恩。", note: "心裡有穩定的錨，外面再怎麼晃也不容易翻船。" }
+    ];
+
+    let currentMood = "all";
+    let currentVerse = VERSES[0];
+
+    const verseCard = document.getElementById("verseCard");
+    const moodTag = document.getElementById("moodTag");
+    const verseText = document.getElementById("verseText");
+    const verseNote = document.getElementById("verseNote");
+    const verseRef = document.getElementById("verseRef");
+    const nextBtn = document.getElementById("nextBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const copyHint = document.getElementById("copyHint");
+    const filterButtons = document.querySelectorAll(".pill-btn");
+
+    function getPool() {
+      return currentMood === "all"
+        ? VERSES
+        : VERSES.filter((v) => v.mood === currentMood);
+    }
+
+    function showRandomVerse() {
+      const pool = getPool();
+      let next = pool[Math.floor(Math.random() * pool.length)];
+      if (pool.length > 1 && next.ref === currentVerse.ref && next.text === currentVerse.text) {
+        const idx = (pool.indexOf(next) + 1) % pool.length;
+        next = pool[idx];
+      }
+      currentVerse = next;
+      copyHint.textContent = "";
+
+      verseCard.classList.add("fading");
+      setTimeout(() => {
+        moodTag.textContent = next.label;
+        moodTag.className = `mood-tag ${next.mood}`;
+        verseText.textContent = `「${next.text}」`;
+        verseNote.textContent = next.note;
+        verseRef.textContent = `✦ ${next.ref} ✦`;
+        verseCard.classList.remove("fading");
+      }, 200);
+    }
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentMood = btn.dataset.mood;
+        showRandomVerse();
+      });
+    });
+
+    nextBtn.addEventListener("click", showRandomVerse);
+
+    copyBtn.addEventListener("click", async () => {
+      const content = `「${currentVerse.text}」——${currentVerse.ref}\n${currentVerse.note}`;
+      try {
+        await navigator.clipboard.writeText(content);
+        copyHint.textContent = "已複製到剪貼簿";
+      } catch {
+        copyHint.textContent = "瀏覽器限制無法自動複製，請手動選取文字";
+      }
+    });
+  </script>
+</body>
+</html>
