@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>懶得想｜賽博解憂雜貨店</title>
+  <style>
+    :root {
+      --bg-cream: #fbf7f0;
+      --bg-warm: #f3ece1;
+      --surface: #ffffff;
+      --ink: #353835;
+      --muted: #6c726d;
+      --sage: #8aa899;
+      --sage-soft: #e6f0eb;
+      --butter-soft: #fbf5e2;
+      --border: #e5ddd0;
+      --shadow: 0 10px 28px rgba(53, 56, 53, 0.06);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 15% 12%, rgba(138, 168, 153, 0.16), transparent 38%),
+        radial-gradient(circle at 86% 18%, rgba(231, 207, 142, 0.2), transparent 40%),
+        var(--bg-cream);
+      color: var(--ink);
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(10px);
+      background: rgba(251, 247, 240, 0.9);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .back-link:hover {
+      background: var(--bg-warm);
+      border-color: var(--sage);
+    }
+
+    .container {
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 20px 44px;
+      flex: 1;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.7rem, 3.6vw, 2.2rem);
+    }
+
+    .hero p {
+      margin: 0 auto;
+      max-width: 580px;
+      color: var(--muted);
+    }
+
+    .scene-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 680px) {
+      .scene-grid { grid-template-columns: 1fr; }
+    }
+
+    .scene-card {
+      text-align: left;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .scene-card:hover { transform: translateY(-2px); }
+
+    .scene-card.active {
+      border-color: var(--sage);
+      background: var(--sage-soft);
+    }
+
+    .scene-title {
+      font-weight: 800;
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+
+    .scene-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .stage {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px 22px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .result-card {
+      min-height: 176px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-cream);
+      border: 1px dashed #d5cab8;
+      border-radius: var(--radius-md);
+      padding: 24px 18px;
+      margin-bottom: 20px;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .result-card.flipping {
+      transform: scale(0.97);
+      opacity: 0.45;
+    }
+
+    .result-tag {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 3px 12px;
+      border-radius: 999px;
+      background: var(--butter-soft);
+      color: #6b5a2b;
+      margin-bottom: 10px;
+    }
+
+    .result-title {
+      font-size: clamp(1.45rem, 3.2vw, 2rem);
+      font-weight: 800;
+      margin: 0 0 8px;
+    }
+
+    .result-note {
+      margin: 0;
+      color: var(--muted);
+      max-width: 540px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      border: none;
+      background: var(--sage);
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 12px 26px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { filter: brightness(0.96); }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      background: var(--bg-cream);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 12px 20px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    footer {
+      background: var(--bg-warm);
+      border-top: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+
+    .footer-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      font-size: 0.86rem;
+      color: #4d4a43;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="back-link" href="https://zzxtc2357z-gif.github.io/cyber-relief/">← 回雜貨店首頁</a>
+      <strong>☕ 日常療癒區・懶得想</strong>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>懶得想</h1>
+      <p>今天大腦已經夠累了，小事就別再內耗。點一張你現在卡關的情境圖卡，讓命運幫你按確定鍵。</p>
+    </section>
+
+    <section class="scene-grid" aria-label="選擇情境">
+      <button class="scene-card active" type="button" data-scene="food">
+        <div class="scene-title">🍜 覓食雷達</div>
+        <div class="scene-sub">解決「隨便啦都可以」的千古難題</div>
+      </button>
+      <button class="scene-card" type="button" data-scene="reply">
+        <div class="scene-title">💬 社交擋箭牌</div>
+        <div class="scene-sub">既不失禮，也不用盯著螢幕想半小時</div>
+      </button>
+      <button class="scene-card" type="button" data-scene="todo">
+        <div class="scene-title">⚡ 現在幹嘛好</div>
+        <div class="scene-sub">選項太多懶得挑，直接抽一個先做就對了</div>
+      </button>
+    </section>
+
+    <section class="stage">
+      <div class="result-card" id="resultCard" aria-live="polite">
+        <span class="result-tag" id="resultTag">覓食雷達</span>
+        <h2 class="result-title" id="resultTitle">準備好就抽一張</h2>
+        <p class="result-note" id="resultNote">先選好上面的情境，再按下方按鈕翻牌。</p>
+      </div>
+      <div class="actions">
+        <button class="btn-primary" type="button" id="drawBtn">幫我決定！</button>
+        <button class="btn-secondary" type="button" id="redrawBtn" disabled>這張不算，再抽一張</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <strong>【溫馨提示】</strong>本功能僅供娛樂、趣味體驗與日常舒壓用途，不具任何科學依據或專業建議效力。若您正面臨重大決策或實質困難，請洽詢相關領域之專業人士協助。
+    </div>
+  </footer>
+
+  <script>
+    const DECKS = {
+      food: {
+        label: "覓食雷達",
+        items: [
+          ["乾麵", "拌開就吃，簡單俐落不流汗。"],
+          ["湯麵", "連湯帶麵，給胃一點熱騰騰的擁抱。"],
+          ["冬粉", "假裝自己今天有在控制熱量。"],
+          ["簡簡單單的白飯", "什麼都不加，回歸食物最純粹的本質。"],
+          ["便當", "菜色不用自己配，老闆幫你決定好一半了。"],
+          ["水餃", "一口一個，不用動腦要咬幾口。"],
+          ["鍋貼", "煎得焦脆的那一面，是今天的快樂泉源。"],
+          ["飯糰", "扎實一顆，吃完可以撐很久。"],
+          ["蔥油餅 / 蔥抓餅", "層次越酥，心情越好。"],
+          ["蛋餅", "不管幾點，只要想吃就是早餐時間。"],
+          ["麥當勞", "薯條跟可樂不會背叛你。"],
+          ["肯德基", "本體是什麼，你心裡有數。"],
+          ["摩斯漢堡", "慢慢等，享受一種歲月靜好的節奏。"],
+          ["披薩", "今天適合用起司把煩惱黏住。"],
+          ["炸物", "罪惡感留給明天，酥脆感留給現在。"],
+          ["滷味", "夾一夾丟進鍋裡，聞到香味就贏一半。"],
+          ["健康餐", "吃完會有「我是個自律大人」的錯覺。"],
+          ["雞胸肉", "嚼著嚼著，彷彿看到身材在變好。"],
+          ["茶葉蛋", "便宜、方便，選顆入味一點的。"],
+          ["微波食品", "交給超商叮三分鐘，科技始終來自於懶惰。"],
+          ["三明治", "單手就能吃，另一隻手還可以滑手機。"],
+          ["豆漿油條", "經典老派組合，永遠不退流行。"],
+          ["這麼胖，喝水就好", "省錢又零熱量，冷靜一下再決定要不要重抽。"],
+          ["吐司邊", "既然懶得想，就吃別人不要的那一塊吧。"],
+          ["空氣（大口吸）", "今天的預算跟腦容量一樣見底了。"],
+          ["冰箱裡剩下的那個", "別再裝作沒看到它，快把它消滅掉。"],
+          ["去超商逛一圈再說", "身體會比大腦更誠實地告訴你要拿什麼。"],
+          ["喝杯無糖茶先冷靜", "有時候你不是餓，只是單純口渴或嘴饞。"]
+        ]
+      },
+      reply: {
+        label: "社交擋箭牌",
+        items: [
+          ["暫時已讀不回", "既然想不到怎麼回，就代表這件事沒那麼急。"],
+          ["不讀不回裝沒事", "只要我不點開，這則訊息就還沒發生。"],
+          ["「剛看到訊息，我晚點回你～」", "爭取合法的思考緩衝時間。"],
+          ["先按讚再說", "給一個情緒價值，但不承諾任何行動。"],
+          ["丟一張梗圖", "一圖勝千言，讓表情包替你承擔這份尷尬。"],
+          ["先回一張點頭貼圖", "把球輕輕撥回去，省下打字力氣。"],
+          ["講冷笑話化解尷尬", "只要夠冷，原本的話題就會自動結冰。"],
+          ["回一個「蛤？」", "製造訊號不良的錯覺，逼對方重新組織語言。"],
+          ["反問「你晚餐吃什麼？」", "用美食轉移戰場，百試百靈。"],
+          ["先說一個鬼故事嚇嚇他", "氣氛一變，原本的逼問就會瞬間卡住。"],
+          ["「我剛剛手滑按到」", "退一步海闊天空，先保命再說。"],
+          ["回一串「哈哈哈哈哈哈」但沒內容", "笑聲夠長，就沒人敢追問你到底懂不懂。"],
+          ["「我現在在山上沒訊號」", "都市傳說級藉口，僅限偶爾使用。"],
+          ["回一張貓貓／狗狗照片", "可愛就是正義，誰忍心繼續吵？"],
+          ["「收到，謝謝告知！」", "萬用公務句，冷靜又不失禮貌。"],
+          ["「哈哈真的假的！」", "不管對方講什麼，先接住情緒再說。"],
+          ["「我先記下來，有空研究」", "聽起來很負責任，其實沒有給出死線。"],
+          ["「這題我需要請示一下」", "把決策權交給不存在的第三人。"],
+          ["「等我忙完這段再聊」", "誠實又體面，不會讓人覺得被敷衍。"],
+          ["「我先去喝口水」", "給自己一個物理上的句號。"],
+          ["傳語音但不講話（只有呼吸聲）", "慎用，容易直接變成交友軟體怪人。"],
+          ["「你說得對，完全同意」", "懶得辯論時的最高境界。"]
+        ]
+      },
+      todo: {
+        label: "現在幹嘛好",
+        items: [
+          ["做體操", "舉手、扭腰、轉脖子，假裝自己是廣播體操模範生。"],
+          ["對著牆壁做伏地挺身", "零場地限制，既能放電又不會太狼狽。"],
+          ["直接開工 15 分鐘", "先動手做最簡單的一小步，做完就贏一半。"],
+          ["站起來伸個懶腰再坐下", "讓血液重新認識一下你的雙腿。"],
+          ["去洗把臉", "用冷水幫大腦做一次強制重開機。"],
+          ["去泡杯咖啡（或裝杯溫水）", "離開椅子 3 分鐘，儀式感先拉滿。"],
+          ["雷霆小睡 10 分鐘", "設好鬧鐘趴一下，重開機比硬撐有效率。"],
+          ["吃點小零食補充血糖", "心情不好通常是因為肚子有點空。"],
+          ["看著窗外發呆 60 秒", "什麼都別滑，讓眼睛休息一下。"],
+          ["換個座位或換邊坐", "視角一換，說不定靈感就跟著回來了。"],
+          ["來一場說睡就睡的大冒險", "枕頭就是你的傳送門，夢裡的進度條不用你負責。"],
+          ["玩踩地雷", "專注在格子裡，暫時忘記現實世界的雷區。"],
+          ["玩一局接龍", "允許自己合法斷線一下，待會再回來。"],
+          ["跳科目三", "沒人看就當暖身，有人看就當行為藝術。"],
+          ["隨便哼一首歌", "挑副歌最大聲的那段，把悶氣唱出去。"],
+          ["整理桌面 3 樣東西", "只收 3 樣就好，多了算加班。"],
+          ["刪掉手機裡 5 張沒用的截圖", "數位斷捨離，順便清出一點空間。"],
+          ["把最煩的那件事寫成一句話", "寫出來通常就沒那麼可怕了。"],
+          ["回一則最簡單的訊息", "挑一個不用動腦的，先清空一個小紅點。"],
+          ["查一個冷知識", "學到沒用的東西，也是一種快樂。"],
+          ["設定 5 分鐘計時器再決定", "時間到還沒開始，就當作今天放過自己。"],
+          ["去陽台或門口吸一口空氣", "切換一下空氣品質，心情也會跟著換。"],
+          ["躺平吧！反正一事無成也不是一天的事", "放過自己也是種生產力，明天再當那個努力的大人。"]
+        ]
+      }
+    };
+
+    let currentScene = "food";
+    let lastIndex = -1;
+
+    const sceneCards = document.querySelectorAll(".scene-card");
+    const resultCard = document.getElementById("resultCard");
+    const resultTag = document.getElementById("resultTag");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultNote = document.getElementById("resultNote");
+    const drawBtn = document.getElementById("drawBtn");
+    const redrawBtn = document.getElementById("redrawBtn");
+
+    function pickCard(excludeLast = false) {
+      const deck = DECKS[currentScene];
+      const pool = deck.items;
+      let idx = Math.floor(Math.random() * pool.length);
+      if (excludeLast && pool.length > 1 && idx === lastIndex) {
+        idx = (idx + 1) % pool.length;
+      }
+      lastIndex = idx;
+
+      resultCard.classList.add("flipping");
+      setTimeout(() => {
+        const [title, note] = pool[idx];
+        resultTag.textContent = deck.label;
+        resultTitle.textContent = title;
+        resultNote.textContent = note;
+        redrawBtn.disabled = false;
+        resultCard.classList.remove("flipping");
+      }, 150);
+    }
+
+    sceneCards.forEach((card) => {
+      card.addEventListener("click", () => {
+        sceneCards.forEach((c) => c.classList.remove("active"));
+        card.classList.add("active");
+        currentScene = card.dataset.scene;
+        lastIndex = -1;
+        resultTag.textContent = DECKS[currentScene].label;
+        resultTitle.textContent = "準備好就抽一張";
+        resultNote.textContent = "按下「幫我決定！」翻出今天的小指令。";
+        redrawBtn.disabled = true;
+      });
+    });
+
+    drawBtn.addEventListener("click", () => pickCard(false));
+    redrawBtn.addEventListener("click", () => pickCard(true));
+  </script>
+</body>
+</html>
