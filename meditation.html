@@ -327,7 +327,7 @@
 
     <section class="player-panel" aria-live="polite">
       <div class="scene-frame no-img" id="sceneFrame">
-        <img class="scene-img" id="sceneImg" src="" alt="" loading="lazy" />
+        <img class="scene-img" id="sceneImg" src="" alt="" loading="eager" />
         <div class="scene-fallback" id="sceneFallback">
           <span id="fallbackEmoji" style="font-size: 2.2rem;">🌧️</span>
           <span id="fallbackText">靜靜陪你聽音中</span>
@@ -589,28 +589,7 @@
           const wasPlaying = isPlaying;
           stopAudio(false);
           currentEnv = env;
-          selectEnvironment(env);
-          renderGrid();
-          if (wasPlaying) startAudio();
-        });
-        envGrid.appendChild(btn);
-      });
-    }
-
-    function selectEnvironment(env) {
-      activeTitle.textContent = env.title;
-      activeDesc.textContent = env.desc;
-      fallbackEmoji.textContent = env.emoji;
-      fallbackText.textContent = `${env.title}・靜心聆聽中`;
-
-      sceneFrame.classList.add("no-img");
-      sceneImg.alt = `${env.title} 冥想場景`;
-      sceneImg.onload = () => sceneFrame.classList.remove("no-img");
-      sceneImg.onerror = () => sceneFrame.classList.add("no-img");
-      sceneImg.src = env.imgSrc;
-
-      updateCountdownLabel();
-    }
+     selectEnvironment(env);
 
     playBtn.addEventListener("click", () => {
       if (isPlaying) {
@@ -619,6 +598,20 @@
         startAudio();
       }
     });
+          function selectEnvironment(env) {
+  activeTitle.textContent = env.title;
+  activeDesc.textContent = env.desc;
+  fallbackEmoji.textContent = env.emoji;
+  fallbackText.textContent = `${env.title}・靜心聆聽中`;
+
+  sceneFrame.classList.remove("no-img");
+  sceneImg.alt = `${env.title} 冥想場景`;
+  sceneImg.onload = () => sceneFrame.classList.remove("no-img");
+  sceneImg.onerror = () => sceneFrame.classList.add("no-img");
+  sceneImg.src = `${env.imgSrc}?v=1`;
+
+  updateCountdownLabel();
+}
 
     document.querySelectorAll(".timer-pill").forEach((pill) => {
       pill.addEventListener("click", () => {
