@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>賽博解憂雜貨店｜現在的你，需要哪一種力量？</title>
+  <style>
+    :root {
+      --bg-cream: #fbf7f0;
+      --bg-warm: #f3ece1;
+      --surface: #ffffff;
+      --ink: #353835;
+      --muted: #6c726d;
+      --sage: #8aa899;
+      --sage-soft: #e6f0eb;
+      --peach: #e7b59b;
+      --peach-soft: #fbf0ea;
+      --lavender: #b3a7cf;
+      --lavender-soft: #f1eef8;
+      --butter: #e7cf8e;
+      --butter-soft: #fbf5e2;
+      --border: #e5ddd0;
+      --shadow: 0 10px 28px rgba(53, 56, 53, 0.06);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(179, 167, 207, 0.16), transparent 36%),
+        radial-gradient(circle at 88% 14%, rgba(231, 181, 155, 0.18), transparent 38%),
+        radial-gradient(circle at 50% 95%, rgba(138, 168, 153, 0.14), transparent 45%),
+        var(--bg-cream);
+      color: var(--ink);
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 頂部導覽 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+      background: rgba(251, 247, 240, 0.88);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: var(--sage-soft);
+      border: 1px solid rgba(138, 168, 153, 0.45);
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      transform: translateY(-1px);
+      background: var(--bg-warm);
+      border-color: var(--sage);
+    }
+
+    /* 主內容 */
+    .container {
+      max-width: 1080px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 20px 44px;
+      flex: 1;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 22px 18px 30px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      margin-bottom: 26px;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: var(--butter-soft);
+      color: #6b5a2b;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      margin: 4px 0 8px;
+      font-size: clamp(1.85rem, 4vw, 2.55rem);
+      letter-spacing: 0.03em;
+      font-weight: 800;
+    }
+
+    .hero-subtitle {
+      margin: 0 auto 8px;
+      font-size: 1.08rem;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .hero-quote {
+      margin: 0 auto;
+      max-width: 620px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* 四大分類網格 */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 820px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .zone {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .zone-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .zone-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .zone-mystic .zone-icon { background: var(--lavender-soft); }
+    .zone-faith .zone-icon  { background: var(--butter-soft); }
+    .zone-daily .zone-icon  { background: var(--sage-soft); }
+    .zone-pet .zone-icon    { background: var(--peach-soft); }
+
+    .zone-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .zone-desc {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 500px) {
+      .cards {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .feature-card {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      text-decoration: none;
+      color: var(--ink);
+      background: var(--bg-cream);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--sage);
+      box-shadow: 0 6px 16px rgba(53, 56, 53, 0.08);
+      background: #ffffff;
+    }
+
+    .feature-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .feature-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .status-note {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* 頁尾與通用警語 */
+    footer {
+      background: var(--bg-warm);
+      border-top: 1px solid var(--border);
+      padding: 18px 20px;
+    }
+
+    .footer-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .disclaimer-pill {
+      background: #fffdf9;
+      border: 1px solid #e3d6be;
+      border-radius: 14px;
+      padding: 12px 16px;
+      color: #4d4a43;
+    }
+
+    /* Modal 視窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(34, 37, 35, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      max-width: 620px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .close-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-cream);
+      border-radius: 999px;
+      padding: 5px 12px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .modal ul {
+      padding-left: 20px;
+      margin: 8px 0;
+    }
+
+    .modal li {
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-badge">🏮</span>
+        <span>賽博解憂雜貨店</span>
+      </a>
+      <nav class="nav-actions" aria-label="站內說明">
+        <button class="nav-btn" type="button" data-modal="guide">解憂指南</button>
+        <button class="nav-btn" type="button" data-modal="about">關於我們</button>
+        <button class="nav-btn" type="button" data-modal="disclaimer">免責聲明</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-tag">✨ 免費分享・純粹好玩・免登入</div>
+      <h1>賽博解憂雜貨店</h1>
+      <p class="hero-subtitle">現在的你，需要哪一種力量？憑直覺點開一扇門吧。</p>
+      <p class="hero-quote">「科學解決不了的，交給玄學；玄學解決不了的，喝碗雞湯。」</p>
+    </section>
+
+    <section class="grid" aria-label="功能分類">
+      <!-- 1. 玄學探索區 -->
+      <article class="zone zone-mystic">
+        <div class="zone-header">
+          <div class="zone-icon">🔮</div>
+          <div>
+            <h2 class="zone-title">玄學探索區</h2>
+            <p class="zone-desc">牌陣、星象、前世劇本與線上博杯</p>
+          </div>
+        </div>
+        <div class="cards">
+          <a class="feature-card" href="tarot.html">
+            <div class="feature-top"><span>命運洗牌機</span><span>→</span></div>
+            <span class="feature-sub">抽塔羅・隨機五牌指引</span>
+          </a>
+          <a class="feature-card" href="zodiac.html">
+            <div class="feature-top"><span>星象氣象台</span><span>→</span></div>
+            <span class="feature-sub">星座運勢解說與防雷</span>
+          </a>
+          <a class="feature-card" href="past-life.html">
+            <div class="feature-top"><span>三生石檔案館</span><span>→</span></div>
+            <span class="feature-sub">前世姻緣窺探與八字拆解</span>
+          </a>
+          <a class="feature-card" href="bobei.html">
+            <div class="feature-top"><span>線上大廟</span><span>→</span></div>
+            <span class="feature-sub">選神明擲筊・誠心問事</span>
+          </a>
+        </div>
+      </article>
+
+      <!-- 2. 信仰尋求區 -->
+      <article class="zone zone-faith">
+        <div class="zone-header">
+          <div class="zone-icon">🙏</div>
+          <div>
+            <h2 class="zone-title">信仰尋求區</h2>
+            <p class="zone-desc">典籍話語與輕敲靜心</p>
+          </div>
+        </div>
+        <div class="cards">
+          <a class="feature-card" href="bible.html">
+            <div class="feature-top"><span>曠野微光</span><span>→</span></div>
+            <span class="feature-sub">聖經典籍・依狀態領受</span>
+          </a>
+          <a class="feature-card" href="buddha.html">
+            <div class="feature-top"><span>菩提靜心堂</span><span>→</span></div>
+            <span class="feature-sub">佛教典籍・智慧籤解</span>
+          </a>
+          <a class="feature-card" href="muyu.html">
+            <div class="feature-top"><span>功德木魚</span><span>→</span></div>
+            <span class="feature-sub">敲擊解壓＋4-7-8 呼吸</span>
+          </a>
+        </div>
+      </article>
+
+      <!-- 3. 日常療癒區 -->
+      <article class="zone zone-daily">
+        <div class="zone-header">
+          <div class="zone-icon">☕</div>
+          <div>
+            <h2 class="zone-title">日常療癒區</h2>
+            <p class="zone-desc">不用講大道理，先讓腦袋喘口氣</p>
+          </div>
+        </div>
+        <div class="cards">
+          <a class="feature-card" href="soup.html">
+            <div class="feature-top"><span>厭世救星</span><span>→</span></div>
+            <span class="feature-sub">心靈雞湯（無宗教語境）</span>
+          </a>
+          <a class="feature-card" href="meditation.html">
+            <div class="feature-top"><span>聽覺避風港</span><span>→</span></div>
+            <span class="feature-sub">冥想音樂與環境音</span>
+          </a>
+          <a class="feature-card" href="lazy-card.html">
+            <div class="feature-top"><span>懶得想</span><span>→</span></div>
+            <span class="feature-sub">覓食雷達／擋箭牌／幹嘛好</span>
+          </a>
+          <a class="feature-card" href="answer-book.html">
+            <div class="feature-top"><span>答案之書</span><span>→</span></div>
+            <span class="feature-sub">極速解惑機</span>
+          </a>
+          <a class="feature-card" href="shredder.html">
+            <div class="feature-top"><span>煩惱碎紙機</span><span>→</span></div>
+            <span class="feature-sub">情緒垃圾桶・打字銷毀</span>
+          </a>
+          <a class="feature-card" href="lucky-card.html">
+            <div class="feature-top"><span>今日防雷小卡</span><span>→</span></div>
+            <span class="feature-sub">上班族與日常迷因卡</span>
+          </a>
+        </div>
+      </article>
+
+      <!-- 4. 毛孩心聲區 -->
+      <article class="zone zone-pet">
+        <div class="zone-header">
+          <div class="zone-icon">🐾</div>
+          <div>
+            <h2 class="zone-title">毛孩心聲區</h2>
+            <p class="zone-desc">偷聽主子的小腦袋瓜在想什麼</p>
+          </div>
+        </div>
+        <div class="cards">
+          <a class="feature-card" href="pet-talk.html">
+            <div class="feature-top"><span>主子翻譯蒟蒻</span><span>→</span></div>
+            <span class="feature-sub">寵物溝通・上傳照片分析</span>
+          </a>
+        </div>
+      </article>
+    </section>
+
+    <p class="status-note">小提醒：各功能頁建置中，後續會依相同風格逐一補齊。</p>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="disclaimer-pill">
+        <strong>【溫馨提示】</strong>本網站所有內容（包含占卜、運勢、典籍解析、心靈對話、選擇抽卡與寵物互動）均為娛樂、趣味體驗與日常舒壓用途，不具任何科學依據或專業建議效力。若您正面臨重大決策或實質困難，請洽詢相關領域之專業人士協助。
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal：解憂指南 / 關於我們 / 免責聲明 -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modalTitle">說明</h2>
+        <button class="close-btn" type="button" id="closeModal">關閉</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const modalContent = {
+      guide: {
+        title: "解憂指南｜今天該點哪一扇門？",
+        html: `
+          <ul>
+            <li><strong>選擇障礙發作：</strong>點「懶得想」或「答案之書」，不用自己做決定。</li>
+            <li><strong>情緒滿到快炸開：</strong>去「煩惱碎紙機」打字銷毀，或敲幾下「功德木魚」配呼吸。</li>
+            <li><strong>想換個視角聽話：</strong>依個人背景選「心靈雞湯」、「聖經典籍」或「佛教典籍」。</li>
+            <li><strong>純粹想看個樂子：</strong>玩「抽塔羅」、「星座運勢」、「前世姻緣」、「擲筊」或「主子翻譯蒟蒻」。</li>
+          </ul>
+          <p><strong>隱私提醒：</strong>純前端互動僅在你的瀏覽器運作；請勿輸入真實姓名、身分證字號、地址或敏感個資。</p>
+        `
+      },
+      about: {
+        title: "關於我們",
+        html: `
+          <p>這是一個單純做出來分享給大家玩的趣味小站，希望讓忙碌或偶爾卡關的日子，多一個不用講大道理的喘息角落。</p>
+          <ul>
+            <li><strong>不經營、不管理：</strong>本網站無客服團隊、無社群營運，也不提供帳號登入或定期維護承諾。</li>
+            <li><strong>不收贊助、不推銷：</strong>沒有贊助機制、沒有付費解鎖，也不販售任何開運或改運商品。</li>
+            <li><strong>非專業機構：</strong>非宗教團體、非心理醫療機構，亦非獸醫或顧問單位。</li>
+          </ul>
+        `
+      },
+      disclaimer: {
+        title: "免責聲明",
+        html: `
+          <p>本網站所有內容均為娛樂、趣味體驗與日常舒壓用途，結果可能來自隨機演算或自動生成，不具科學依據，亦不構成醫療、心理諮商、獸醫、法律、財務或宗教裁決。</p>
+          <ul>
+            <li><strong>身心困擾：</strong>若感到持續低落、焦慮、失眠或自我傷害念頭，請撥打安心專線 <strong>1925</strong>、生命線 <strong>1995</strong>、張老師 <strong>1980</strong>，或尋求身心科醫師與心理師協助。</li>
+            <li><strong>毛孩異常：</strong>寵物溝通僅為趣味互動模擬，無法取代獸醫診斷；若寵物食慾不振、嘔吐或精神萎靡，請立即就醫。</li>
+          </ul>
+        `
+      }
+    };
+
+    const backdrop = document.getElementById("modalBackdrop");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalBody = document.getElementById("modalBody");
+    const closeBtn = document.getElementById("closeModal");
+
+    document.querySelectorAll("[data-modal]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-modal");
+        const data = modalContent[key];
+        if (!data) return;
+        modalTitle.textContent = data.title;
+        modalBody.innerHTML = data.html;
+        backdrop.classList.add("open");
+      });
+    });
+
+    function closeModal() {
+      backdrop.classList.remove("open");
+    }
+
+    closeBtn.addEventListener("click", closeModal);
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal();
+    });
+  </script>
+</body>
+</html>
