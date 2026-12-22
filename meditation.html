@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>聽覺避風港｜賽博解憂雜貨店</title>
+  <style>
+    :root {
+      --bg-cream: #fbf7f0;
+      --bg-warm: #f3ece1;
+      --surface: #ffffff;
+      --ink: #353835;
+      --muted: #6c726d;
+      --sage: #8aa899;
+      --sage-soft: #e6f0eb;
+      --butter: #e7cf8e;
+      --butter-soft: #fbf5e2;
+      --border: #e5ddd0;
+      --shadow: 0 12px 30px rgba(53, 56, 53, 0.08);
+      --radius-lg: 24px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(138, 168, 153, 0.15), transparent 38%),
+        radial-gradient(circle at 86% 18%, rgba(231, 207, 142, 0.22), transparent 40%),
+        var(--bg-cream);
+      color: var(--ink);
+      line-height: 1.7;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(10px);
+      background: rgba(251, 247, 240, 0.9);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+
+    .back-link:hover {
+      background: var(--bg-warm);
+      border-color: var(--sage);
+    }
+
+    .container {
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 20px 44px;
+      flex: 1;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.7rem, 3.6vw, 2.2rem);
+    }
+
+    .hero p {
+      margin: 0 auto;
+      max-width: 560px;
+      color: var(--muted);
+    }
+
+    .env-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 640px) {
+      .env-grid { grid-template-columns: 1fr; }
+    }
+
+    .env-card {
+      text-align: left;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .env-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--sage);
+    }
+
+    .env-card.active {
+      border-color: var(--sage);
+      background: #f7fbf9;
+      box-shadow: var(--shadow);
+    }
+
+    .env-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .env-badge {
+      font-size: 0.78rem;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--sage-soft);
+      color: #425d50;
+    }
+
+    .env-card-desc {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .player-panel {
+      background: var(--surface);
+      border: 2px solid var(--butter);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: minmax(220px, 320px) 1fr;
+      gap: 22px;
+      align-items: center;
+    }
+
+    @media (max-width: 720px) {
+      .player-panel { grid-template-columns: 1fr; }
+    }
+
+    .scene-frame {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--bg-warm);
+      aspect-ratio: 4 / 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .scene-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .scene-fallback {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .scene-frame.no-img .scene-img { display: none; }
+    .scene-frame.no-img .scene-fallback { display: flex; }
+
+    .controls-col h2 {
+      margin: 0 0 6px;
+      font-size: 1.35rem;
+    }
+
+    .controls-col p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .btn-play {
+      border: none;
+      background: var(--sage);
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 11px 24px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .btn-play:hover { filter: brightness(0.96); }
+
+    .countdown-pill {
+      font-size: 0.86rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--butter-soft);
+      border: 1px solid var(--butter);
+      color: #6a5825;
+      font-weight: 600;
+    }
+
+    .timer-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .timer-label {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .timer-pill {
+      border: 1px solid var(--border);
+      background: var(--bg-cream);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .timer-pill.active {
+      background: var(--butter-soft);
+      border-color: var(--butter);
+      font-weight: 700;
+    }
+
+    .vol-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .vol-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--sage);
+    }
+
+    .status-line {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: #466153;
+      min-height: 1.2em;
+    }
+
+    footer {
+      background: var(--bg-warm);
+      border-top: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+
+    .footer-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      font-size: 0.86rem;
+      color: #4d4a43;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="back-link" href="https://zzxtc2357z-gif.github.io/cyber-relief/">← 回雜貨店首頁</a>
+      <strong>☕ 日常療癒區・聽覺避風港</strong>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>聽覺避風港</h1>
+      <p>挑一種環境走進去，看張安靜的畫面、按播放，讓耳朵先離開待辦清單。</p>
+    </section>
+
+    <section class="env-grid" id="envGrid" aria-label="冥想環境選擇"></section>
+
+    <section class="player-panel" aria-live="polite">
+      <div class="scene-frame no-img" id="sceneFrame">
+        <img class="scene-img" id="sceneImg" src="" alt="" loading="lazy" />
+        <div class="scene-fallback" id="sceneFallback">
+          <span id="fallbackEmoji" style="font-size: 2.2rem;">🌧️</span>
+          <span id="fallbackText">靜靜陪你聽音中</span>
+        </div>
+      </div>
+
+      <div class="controls-col">
+        <h2 id="activeTitle">雨夜窗邊</h2>
+        <p id="activeDesc">細雨敲在玻璃上的低頻白噪音，適合下班降噪與收心。</p>
+
+        <div class="btn-row">
+          <button class="btn-play" type="button" id="playBtn">▶ 播放冥想音</button>
+          <span class="countdown-pill" id="countdownPill">定時：無限循環</span>
+        </div>
+
+        <div class="timer-row" id="timerRow">
+          <span class="timer-label">定時：</span>
+          <button class="timer-pill active" type="button" data-mins="0">無限循環</button>
+          <button class="timer-pill" type="button" data-mins="5">5 分鐘</button>
+          <button class="timer-pill" type="button" data-mins="15">15 分鐘</button>
+          <button class="timer-pill" type="button" data-mins="30">30 分鐘</button>
+        </div>
+
+        <div class="vol-row">
+          <label for="volRange">音量</label>
+          <input id="volRange" type="range" min="0" max="100" value="65" />
+          <span id="volLabel">65%</span>
+        </div>
+
+        <div class="status-line" id="statusLine"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <strong>【溫馨提示】</strong>本功能僅供日常放鬆與舒壓用途，不具醫療或專業治療效果。
+    </div>
+  </footer>
+
+  <script>
+    const ENVIRONMENTS = [
+      {
+        id: "rain",
+        emoji: "🌧️",
+        badge: "降噪收心",
+        title: "雨夜窗邊",
+        desc: "細雨敲在玻璃上的低頻白噪音，適合下班降噪與收心。",
+        imgSrc: "med-rain.jpeg",
+        audioSrc: ""
+      },
+      {
+        id: "forest",
+        emoji: "🌲",
+        badge: "換氣補血",
+        title: "森林晨霧",
+        desc: "林間微風與清脆晨鳥鳴聲，適合緊繃時換氣。",
+        imgSrc: "med-forest.jpeg",
+        audioSrc: ""
+      },
+      {
+        id: "ocean",
+        emoji: "🌊",
+        badge: "放空減壓",
+        title: "海浪退潮",
+        desc: "規律浪花拍打沙灘的潮汐聲，適合放空減壓。",
+        imgSrc: "med-ocean.jpeg",
+        audioSrc: ""
+      },
+      {
+        id: "night",
+        emoji: "🕯️",
+        badge: "睡前收尾",
+        title: "深夜暖燈",
+        desc: "柔和環境氛圍與極輕木質共鳴，適合睡前收尾。",
+        imgSrc: "med-night.jpeg",
+        audioSrc: ""
+      }
+    ];
+
+    let currentEnv = ENVIRONMENTS[0];
+    let isPlaying = false;
+    let timerMinutes = 0;
+    let remainingSeconds = 0;
+    let countdownInterval = null;
+    let audioCtx = null;
+    let synthStopFn = null;
+
+    const htmlAudio = new Audio();
+    htmlAudio.loop = true;
+
+    const envGrid = document.getElementById("envGrid");
+    const sceneFrame = document.getElementById("sceneFrame");
+    const sceneImg = document.getElementById("sceneImg");
+    const fallbackEmoji = document.getElementById("fallbackEmoji");
+    const fallbackText = document.getElementById("fallbackText");
+    const activeTitle = document.getElementById("activeTitle");
+    const activeDesc = document.getElementById("activeDesc");
+    const playBtn = document.getElementById("playBtn");
+    const countdownPill = document.getElementById("countdownPill");
+    const volRange = document.getElementById("volRange");
+    const volLabel = document.getElementById("volLabel");
+    const statusLine = document.getElementById("statusLine");
+
+    function formatCountdown(secs) {
+      const m = Math.floor(secs / 60);
+      const s = secs % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function updateCountdownLabel() {
+      if (timerMinutes === 0) {
+        countdownPill.textContent = "定時：無限循環";
+      } else if (isPlaying && remainingSeconds > 0) {
+        countdownPill.textContent = `剩餘 ${formatCountdown(remainingSeconds)}`;
+      } else {
+        countdownPill.textContent = `定時：${timerMinutes} 分鐘`;
+      }
+    }
+
+    function clearTimer() {
+      if (countdownInterval) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+      }
+    }
+
+    function startTimer() {
+      clearTimer();
+      if (timerMinutes === 0) {
+        remainingSeconds = 0;
+        updateCountdownLabel();
+        return;
+      }
+      remainingSeconds = timerMinutes * 60;
+      updateCountdownLabel();
+      countdownInterval = setInterval(() => {
+        remainingSeconds -= 1;
+        updateCountdownLabel();
+        if (remainingSeconds <= 0) {
+          stopAudio(true);
+        }
+      }, 1000);
+    }
+
+    function getVolumeGain() {
+      return Number(volRange.value) / 100;
+    }
+
+    function startSynth(envId) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+
+      const bufferSize = audioCtx.sampleRate * 2;
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      let lastOut = 0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        data[i] = (lastOut + 0.02 * white) / 1.02;
+        lastOut = data[i];
+        data[i] *= 2.4;
+      }
+
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = noiseBuffer;
+      noise.loop = true;
+
+      const filter = audioCtx.createBiquadFilter();
+      if (envId === "rain") {
+        filter.type = "bandpass";
+        filter.frequency.value = 1200;
+        filter.Q.value = 0.6;
+      } else if (envId === "forest") {
+        filter.type = "lowpass";
+        filter.frequency.value = 650;
+      } else if (envId === "ocean") {
+        filter.type = "lowpass";
+        filter.frequency.value = 380;
+      } else {
+        filter.type = "lowpass";
+        filter.frequency.value = 260;
+      }
+
+      const masterGain = audioCtx.createGain();
+      masterGain.gain.value = Math.max(0.001, getVolumeGain() * 0.25);
+
+      noise.connect(filter);
+      filter.connect(masterGain);
+      masterGain.connect(audioCtx.destination);
+      noise.start();
+
+      return () => {
+        try { noise.stop(); } catch {}
+        masterGain.disconnect();
+      };
+    }
+
+    async function startAudio() {
+      const vol = getVolumeGain();
+      htmlAudio.volume = vol;
+
+      if (currentEnv.audioSrc) {
+        htmlAudio.src = currentEnv.audioSrc;
+        try {
+          await htmlAudio.play();
+          isPlaying = true;
+          playBtn.textContent = "❚❚ 暫停播放";
+          statusLine.textContent = `正在播放・${currentEnv.title}`;
+          startTimer();
+          return;
+        } catch {
+          statusLine.textContent = "";
+        }
+      }
+
+      if (synthStopFn) synthStopFn();
+      synthStopFn = startSynth(currentEnv.id);
+      isPlaying = true;
+      playBtn.textContent = "❚❚ 暫停播放";
+      statusLine.textContent = `正在播放・${currentEnv.title}`;
+      startTimer();
+    }
+
+    function stopAudio(byTimer = false) {
+      clearTimer();
+      htmlAudio.pause();
+      if (synthStopFn) {
+        synthStopFn();
+        synthStopFn = null;
+      }
+      isPlaying = false;
+      playBtn.textContent = "▶ 播放冥想音";
+      updateCountdownLabel();
+      if (byTimer) {
+        statusLine.textContent = "定時已到，已停止播放。";
+      } else {
+        statusLine.textContent = "";
+      }
+    }
+
+    function renderGrid() {
+      envGrid.innerHTML = "";
+      ENVIRONMENTS.forEach((env) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `env-card ${env.id === currentEnv.id ? "active" : ""}`;
+        btn.innerHTML = `
+          <div class="env-card-top">
+            <span>${env.emoji} ${env.title}</span>
+            <span class="env-badge">${env.badge}</span>
+          </div>
+          <p class="env-card-desc">${env.desc}</p>
+        `;
+        btn.addEventListener("click", () => {
+          const wasPlaying = isPlaying;
+          stopAudio(false);
+          currentEnv = env;
+          selectEnvironment(env);
+          renderGrid();
+          if (wasPlaying) startAudio();
+        });
+        envGrid.appendChild(btn);
+      });
+    }
+
+    function selectEnvironment(env) {
+      activeTitle.textContent = env.title;
+      activeDesc.textContent = env.desc;
+      fallbackEmoji.textContent = env.emoji;
+      fallbackText.textContent = `${env.title}・靜心聆聽中`;
+
+      sceneFrame.classList.add("no-img");
+      sceneImg.alt = `${env.title} 冥想場景`;
+      sceneImg.onload = () => sceneFrame.classList.remove("no-img");
+      sceneImg.onerror = () => sceneFrame.classList.add("no-img");
+      sceneImg.src = env.imgSrc;
+
+      updateCountdownLabel();
+    }
+
+    playBtn.addEventListener("click", () => {
+      if (isPlaying) {
+        stopAudio(false);
+      } else {
+        startAudio();
+      }
+    });
+
+    document.querySelectorAll(".timer-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll(".timer-pill").forEach((p) => p.classList.remove("active"));
+        pill.classList.add("active");
+        timerMinutes = Number(pill.dataset.mins);
+        remainingSeconds = timerMinutes * 60;
+        updateCountdownLabel();
+        if (isPlaying) startTimer();
+      });
+    });
+
+    volRange.addEventListener("input", () => {
+      const pct = Number(volRange.value);
+      volLabel.textContent = `${pct}%`;
+      htmlAudio.volume = pct / 100;
+    });
+
+    renderGrid();
+    selectEnvironment(currentEnv);
+  </script>
+</body>
+</html>
