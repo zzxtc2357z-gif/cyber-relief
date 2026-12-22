@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>今日防雷小卡｜賽博解憂雜貨店</title>
+  <style>
+    :root {
+      --bg-cream: #fbf7f0;
+      --bg-warm: #f3ece1;
+      --surface: #ffffff;
+      --ink: #353835;
+      --muted: #6c726d;
+      --sage: #8aa899;
+      --sage-soft: #e6f0eb;
+      --butter: #e7cf8e;
+      --butter-soft: #fbf5e2;
+      --border: #e5ddd0;
+      --shadow: 0 12px 30px rgba(53, 56, 53, 0.08);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(138, 168, 153, 0.15), transparent 38%),
+        radial-gradient(circle at 86% 18%, rgba(231, 207, 142, 0.22), transparent 40%),
+        var(--bg-cream);
+      color: var(--ink);
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(10px);
+      background: rgba(251, 247, 240, 0.9);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .back-link:hover {
+      background: var(--bg-warm);
+      border-color: var(--sage);
+    }
+
+    .container {
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 20px 44px;
+      flex: 1;
+      text-align: center;
+    }
+
+    .hero { margin-bottom: 24px; }
+    .hero h1 { margin: 0 0 6px; font-size: clamp(1.7rem, 3.6vw, 2.2rem); }
+    .hero p { margin: 0 auto; max-width: 540px; color: var(--muted); }
+
+    /* 卡片容器與翻牌動畫 */
+    .card-scene {
+      perspective: 1000px;
+      max-width: 340px;
+      margin: 0 auto 26px;
+    }
+
+    .lucky-card {
+      background: var(--surface);
+      border: 2px solid var(--butter);
+      border-radius: var(--radius-lg);
+      padding: 28px 22px 24px;
+      box-shadow: var(--shadow);
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      transition: transform 0.35s ease, opacity 0.25s ease;
+    }
+
+    .lucky-card.flipping {
+      transform: rotateY(90deg) scale(0.95);
+      opacity: 0.5;
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: var(--sage-soft);
+      color: #466153;
+    }
+
+    .card-tag.social { background: #e8eff6; color: #435b72; }
+    .card-tag.life { background: #fbf0e8; color: #8c5332; }
+    .card-tag.mind { background: var(--butter-soft); color: #6e5b27; }
+
+    .svg-box {
+      width: 112px;
+      height: 112px;
+      margin: 12px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      margin: 0 0 10px;
+      line-height: 1.4;
+    }
+
+    .card-sub {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--muted);
+    }
+
+    .card-num {
+      margin-top: 16px;
+      font-size: 0.8rem;
+      color: #9aa09a;
+      font-weight: 600;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      border: none;
+      background: var(--sage);
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 12px 28px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { filter: brightness(0.96); }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 12px 20px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    footer {
+      background: var(--bg-warm);
+      border-top: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+
+    .footer-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      font-size: 0.86rem;
+      color: #4d4a43;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="back-link" href="https://zzxtc2357z-gif.github.io/cyber-relief/">← 回雜貨店首頁</a>
+      <strong>☕ 日常療癒區・今日防雷小卡</strong>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>今日防雷小卡</h1>
+      <p>抽一張上班族與日常迷因防雷卡，提前看穿今天哪裡會踩雷。</p>
+    </section>
+
+    <div class="card-scene">
+      <div class="lucky-card" id="luckyCard" aria-live="polite">
+        <span class="card-tag" id="cardTag">準備抽卡</span>
+        <div class="svg-box" id="svgBox"></div>
+        <div>
+          <h2 class="card-title" id="cardTitle">今天會踩什麼雷？</h2>
+          <p class="card-sub" id="cardSub">深呼吸，按下下方按鈕抽出你的專屬防雷護身符。</p>
+        </div>
+        <div class="card-num" id="cardNum">第 ? 號防雷卡</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-primary" type="button" id="drawBtn">✨ 抽今日防雷卡</button>
+      <button class="btn-secondary" type="button" id="againBtn" disabled>再抽一張避避邪</button>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <strong>【溫馨提示】</strong>本功能僅供娛樂、趣味體驗與日常舒壓用途，不具任何科學依據或專業建議效力。若您正面臨重大決策或實質困難，請洽詢相關領域之專業人士協助。
+    </div>
+  </footer>
+
+  <script>
+    // 4 組內建 Q 版 SVG 小插畫
+    const SVGS = {
+      work: `
+        <svg viewBox="0 0 120 120" width="108" height="108">
+          <rect x="24" y="42" width="44" height="50" rx="8" fill="#e6f0eb" stroke="#6c8578" stroke-width="3.5"/>
+          <path d="M68 54 C84 54, 84 78, 68 78" fill="none" stroke="#6c8578" stroke-width="3.5"/>
+          <rect x="30" y="56" width="32" height="30" rx="4" fill="#b7d7e8" opacity="0.7"/>
+          <rect x="64" y="28" width="34" height="40" rx="5" fill="#fbf5e2" stroke="#b59d5e" stroke-width="3"/>
+          <line x1="72" y1="40" x2="90" y2="40" stroke="#b59d5e" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="72" y1="50" x2="88" y2="50" stroke="#b59d5e" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="38" cy="70" r="2.5" fill="#353835"/>
+          <circle cx="54" cy="70" r="2.5" fill="#353835"/>
+          <path d="M43 76 Q46 79 49 76" fill="none" stroke="#353835" stroke-width="2" stroke-linecap="round"/>
+        </svg>`,
+      social: `
+        <svg viewBox="0 0 120 120" width="108" height="108">
+          <rect x="18" y="26" width="84" height="58" rx="18" fill="#e8eff6" stroke="#5b7896" stroke-width="3.5"/>
+          <path d="M36 84 L28 100 L52 84 Z" fill="#e8eff6" stroke="#5b7896" stroke-width="3.5" stroke-linejoin="round"/>
+          <line x1="37" y1="84" x2="51" y2="84" stroke="#e8eff6" stroke-width="4"/>
+          <circle cx="44" cy="54" r="3.5" fill="#353835"/>
+          <circle cx="76" cy="54" r="3.5" fill="#353835"/>
+          <path d="M56 60 L64 60" stroke="#353835" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="34" cy="62" r="4" fill="#f3b6b6" opacity="0.7"/>
+          <circle cx="86" cy="62" r="4" fill="#f3b6b6" opacity="0.7"/>
+        </svg>`,
+      life: `
+        <svg viewBox="0 0 120 120" width="108" height="108">
+          <line x1="60" y1="14" x2="68" y2="42" stroke="#8c5332" stroke-width="4" stroke-linecap="round"/>
+          <path d="M34 42 L86 42 L78 96 C77 100, 43 100, 42 96 Z" fill="#fbf0e8" stroke="#8c5332" stroke-width="3.5"/>
+          <ellipse cx="60" cy="42" rx="28" ry="6" fill="#d89b7e" stroke="#8c5332" stroke-width="3"/>
+          <circle cx="50" cy="84" r="4.5" fill="#593a2b"/>
+          <circle cx="62" cy="88" r="4.5" fill="#593a2b"/>
+          <circle cx="71" cy="82" r="4.5" fill="#593a2b"/>
+          <circle cx="50" cy="62" r="2.8" fill="#353835"/>
+          <circle cx="70" cy="62" r="2.8" fill="#353835"/>
+          <path d="M56 68 Q60 72 64 68" fill="none" stroke="#353835" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`,
+      mind: `
+        <svg viewBox="0 0 120 120" width="108" height="108">
+          <path d="M34 78 C20 78, 18 58, 32 54 C34 38, 54 32, 66 42 C78 34, 96 42, 94 56 C106 60, 102 78, 86 78 Z" fill="#fbf5e2" stroke="#b59d5e" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M46 60 Q50 56 54 60" fill="none" stroke="#353835" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M68 60 Q72 56 76 60" fill="none" stroke="#353835" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M57 66 Q61 70 65 66" fill="none" stroke="#353835" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="40" cy="66" r="4" fill="#f3b6b6" opacity="0.65"/>
+          <circle cx="82" cy="66" r="4" fill="#f3b6b6" opacity="0.65"/>
+        </svg>`
+    };
+
+    const CARDS = [
+      { type: "work", tag: "職場防雷", title: "會議前先喝水，別急著搶答", sub: "先聽完再決定要不要表情管理，省下後面三小時的加班。" },
+      { type: "work", tag: "職場防雷", title: "「順便幫我…」通常是大魔王", sub: "聽到這四個字先深呼吸，把時程跟優先級問清楚。" },
+      { type: "work", tag: "職場防雷", title: "寄信前再看一眼收件人", sub: "避免把「這題好鬧」寄給不該看的人。" },
+      { type: "work", tag: "職場防雷", title: "下午三點別做重大承諾", sub: "血糖掉下來時，什麼都敢答應。" },
+      { type: "work", tag: "職場防雷", title: "群組已讀不代表要秒回", sub: "留一點緩衝，才不會一直被追著改。" },
+      { type: "social", tag: "通訊防雷", title: "看到「在嗎？」先當沒看到", sub: "等對方把完整需求講完再浮出水面。" },
+      { type: "social", tag: "通訊防雷", title: "已讀但沒回，不是故意冷漠", sub: "只是大腦正在算回覆成本，有空再說。" },
+      { type: "social", tag: "通訊防雷", title: "長輩圖／早安轉發止於此", sub: "今天不當轉運站，群組安靜一點也很好。" },
+      { type: "social", tag: "通訊防雷", title: "臨時被揪局，先看錢包與體力", sub: "說「下次再約」不是失禮，是保命。" },
+      { type: "social", tag: "通訊防雷", title: "別在深夜回情緒訊息", sub: "睡一覺再看，很多話根本不用說。" },
+      { type: "life", tag: "生活防雷", title: "看到「限時特價」先關分頁", sub: "放進購物車冷靜十分鐘，通常就退火了。" },
+      { type: "life", tag: "生活防雷", title: "手搖飲先問自己真的渴嗎", sub: "有時候只是想咬東西或換個心情。" },
+      { type: "life", tag: "生活防雷", title: "出門前摸三下口袋", sub: "鑰匙、手機、錢包／交通卡，少一樣都夠煩。" },
+      { type: "life", tag: "生活防雷", title: "下雨天別硬撐走捷徑", sub: "繞路有遮雨棚，比淋成落湯雞划算。" },
+      { type: "life", tag: "生活防雷", title: "外送比價前先看運費門檻", sub: "別為了免運硬湊出兩餐的份量。" },
+      { type: "mind", tag: "心態防雷", title: "別人的進度條不用對齊", sub: "你的節奏只要能走到終點就算贏。" },
+      { type: "mind", tag: "心態防雷", title: "小失誤不等於整天報廢", sub: "止損就好，不用把剩下的時間也一起賠進去。" },
+      { type: "mind", tag: "心態防雷", title: "今天只要完成一件小事就及格", sub: "門檻放低一點，成就感比較容易到帳。" }
+    ];
+
+    let lastIdx = -1;
+    let isDrawing = false;
+
+    const luckyCard = document.getElementById("luckyCard");
+    const cardTag = document.getElementById("cardTag");
+    const svgBox = document.getElementById("svgBox");
+    const cardTitle = document.getElementById("cardTitle");
+    const cardSub = document.getElementById("cardSub");
+    const cardNum = document.getElementById("cardNum");
+    const drawBtn = document.getElementById("drawBtn");
+    const againBtn = document.getElementById("againBtn");
+
+    // 預設先放一朵放鬆小雲朵
+    svgBox.innerHTML = SVGS.mind;
+
+    function drawCard(excludeLast = false) {
+      if (isDrawing) return;
+      isDrawing = true;
+
+      let idx = Math.floor(Math.random() * CARDS.length);
+      if (excludeLast && CARDS.length > 1 && idx === lastIdx) {
+        idx = (idx + 1) % CARDS.length;
+      }
+      lastIdx = idx;
+
+      const card = CARDS[idx];
+      const numStr = String(idx + 1).padStart(2, "0");
+
+      luckyCard.classList.add("flipping");
+
+      setTimeout(() => {
+        cardTag.textContent = card.tag;
+        cardTag.className = `card-tag ${card.type}`;
+        svgBox.innerHTML = SVGS[card.type];
+        cardTitle.textContent = card.title;
+        cardSub.textContent = card.sub;
+        cardNum.textContent = `第 ${numStr} 號防雷卡`;
+        againBtn.disabled = false;
+
+        luckyCard.classList.remove("flipping");
+        isDrawing = false;
+      }, 280);
+    }
+
+    drawBtn.addEventListener("click", () => drawCard(false));
+    againBtn.addEventListener("click", () => drawCard(true));
+  </script>
+</body>
+</html>
