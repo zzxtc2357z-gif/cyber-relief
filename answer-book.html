@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>答案之書｜賽博解憂雜貨店</title>
+  <style>
+    :root {
+      --bg-cream: #fbf7f0;
+      --bg-warm: #f3ece1;
+      --surface: #ffffff;
+      --ink: #353835;
+      --muted: #6c726d;
+      --sage: #8aa899;
+      --sage-soft: #e6f0eb;
+      --butter-soft: #fbf5e2;
+      --border: #e5ddd0;
+      --cover: #7f9a8d;
+      --paper: #fffdf8;
+      --shadow: 0 12px 30px rgba(53, 56, 53, 0.08);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(138, 168, 153, 0.15), transparent 38%),
+        radial-gradient(circle at 86% 18%, rgba(231, 207, 142, 0.2), transparent 40%),
+        var(--bg-cream);
+      color: var(--ink);
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(10px);
+      background: rgba(251, 247, 240, 0.9);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .back-link:hover {
+      background: var(--bg-warm);
+      border-color: var(--sage);
+    }
+
+    .container {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 30px 20px 44px;
+      flex: 1;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.75rem, 3.6vw, 2.3rem);
+    }
+
+    .hero p {
+      margin: 0 auto;
+      max-width: 580px;
+      color: var(--muted);
+    }
+
+    .book-stage {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 30px 22px 26px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    /* 3D 翻書容器 */
+    .book-scene {
+      perspective: 1400px;
+      max-width: 740px;
+      margin: 0 auto 24px;
+    }
+
+    .book {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 290px;
+      background: var(--cover);
+      padding: 12px;
+      border-radius: 18px;
+      box-shadow:
+        0 18px 34px rgba(53, 56, 53, 0.16),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.25);
+    }
+
+    @media (max-width: 680px) {
+      .book {
+        grid-template-columns: 1fr;
+        min-height: 240px;
+      }
+      .page-left { display: none; }
+    }
+
+    .page-left,
+    .page-right {
+      background: var(--paper);
+      padding: 24px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .page-left {
+      border-radius: 12px 2px 2px 12px;
+      border-right: 1px solid #e4dccd;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0 27px,
+          rgba(138, 168, 153, 0.16) 27px 28px
+        ),
+        var(--paper);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+    }
+
+    .ribbon {
+      width: 18px;
+      height: 76px;
+      background: #d89b7e;
+      border-radius: 0 0 8px 8px;
+      margin-left: 10px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .page-hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .page-right {
+      border-radius: 2px 12px 12px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: inset 12px 0 18px -14px rgba(53, 56, 53, 0.22);
+    }
+
+    /* 翻頁動圖層 */
+    .flip-leaf {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: calc(50% - 12px);
+      height: calc(100% - 24px);
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 4;
+    }
+
+    @media (max-width: 680px) {
+      .flip-leaf {
+        left: 12px;
+        right: 12px;
+        width: calc(100% - 24px);
+        transform-origin: top center;
+      }
+    }
+
+    .flip-leaf.active {
+      opacity: 1;
+      animation: pageTurn 0.62s cubic-bezier(0.35, 0.05, 0.25, 1) forwards;
+    }
+
+    .leaf-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 2px 12px 12px 2px;
+      background: linear-gradient(120deg, #fffdf9 65%, #efe5d3 100%);
+      border: 1px solid #dfd4c2;
+      backface-visibility: hidden;
+      box-shadow: 6px 10px 22px rgba(53, 56, 53, 0.16);
+    }
+
+    @keyframes pageTurn {
+      0% {
+        transform: rotateY(0deg);
+      }
+      50% {
+        transform: rotateY(-95deg) translateZ(18px);
+      }
+      100% {
+        transform: rotateY(-178deg);
+        opacity: 0;
+      }
+    }
+
+    .page-num {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 3px 12px;
+      border-radius: 999px;
+      background: var(--butter-soft);
+      color: #6b5a2b;
+      margin-bottom: 12px;
+    }
+
+    .answer-text {
+      font-size: clamp(1.25rem, 2.6vw, 1.75rem);
+      font-weight: 800;
+      margin: 0 0 10px;
+      transition: opacity 0.2s ease;
+    }
+
+    .answer-sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+      max-width: 320px;
+      transition: opacity 0.2s ease;
+    }
+
+    .content-fade {
+      opacity: 0.25;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      border: none;
+      background: var(--sage);
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 12px 28px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { filter: brightness(0.96); }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      background: var(--bg-cream);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 12px 20px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    footer {
+      background: var(--bg-warm);
+      border-top: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+
+    .footer-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      font-size: 0.86rem;
+      color: #4d4a43;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="back-link" href="https://zzxtc2357z-gif.github.io/cyber-relief/">← 回雜貨店首頁</a>
+      <strong>☕ 日常療癒區・答案之書</strong>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>答案之書</h1>
+      <p>在心裡默念一個是非題或小煩惱（不用打字，免留個資），翻開書頁看看它怎麼說。</p>
+    </section>
+
+    <section class="book-stage">
+      <div class="book-scene">
+        <div class="book" id="book">
+          <div class="page-left">
+            <div class="ribbon" aria-hidden="true"></div>
+            <div class="page-hint">✨ 默念問題後翻頁<br />共收錄 30 則趣味解答</div>
+          </div>
+
+          <div class="page-right" id="pageRight" aria-live="polite">
+            <span class="page-num" id="pageNum">第 ? 頁</span>
+            <h2 class="answer-text" id="answerText">深呼吸，準備翻頁</h2>
+            <p class="answer-sub" id="answerSub">按下「翻開答案之書」，讓書頁替你出一張嘴。</p>
+          </div>
+
+          <div class="flip-leaf" id="flipLeaf" aria-hidden="true">
+            <div class="leaf-face"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-primary" type="button" id="flipBtn">翻開答案之書</button>
+        <button class="btn-secondary" type="button" id="againBtn" disabled>不服氣，再翻一頁</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <strong>【溫馨提示】</strong>本功能僅供娛樂、趣味體驗與日常舒壓用途，不具任何科學依據或專業建議效力。若您正面臨重大決策或實質困難，請洽詢相關領域之專業人士協助。
+    </div>
+  </footer>
+
+  <script>
+    const ANSWERS = [
+      ["別猶豫了，去吧。", "你其實早就想好，只是在等一個藉口。"],
+      ["現在就傳訊息。", "拖越久，腦補只會越精彩。"],
+      ["做最簡單的那一步。", "不用一次把整座山搬走。"],
+      ["試試看也無妨。", "最壞也不過就是多一個故事。"],
+      ["點頭答應會比較輕鬆。", "偶爾順水推舟也是一種智慧。"],
+      ["再等三天。", "有些事不是沒答案，只是時間還沒到。"],
+      ["先去喝杯水。", "給大腦一點冷卻時間。"],
+      ["先吃飽再說。", "血糖低的時候，做出的決定通常都偏激。"],
+      ["先睡一覺再決定。", "夢裡不一定有解答，但醒來會清醒一點。"],
+      ["保持沉默。", "有些時候，不講話就是最好的回覆。"],
+      ["這題先放生。", "不是每個問題都值得在今天解決。"],
+      ["答案是：下次一定。", "今天先保留一點體力。"],
+      ["交給明天處理。", "明天的你會自己想辦法的。"],
+      ["這不是你的責任。", "別把別人的情緒背在自己肩上。"],
+      ["收手吧，夠了。", "再追問下去只會更累。"],
+      ["可以，但不要太認真。", "當作一場限時體驗就好。"],
+      ["問你自己最怕哪個結果。", "答案通常藏在那個念頭裡。"],
+      ["換個角度看，其實還好。", "放大鏡拿開一點，畫面會舒服很多。"],
+      ["不要，你會後悔。", "直覺亮紅燈的時候，聽它的比較省事。"],
+      ["可以買，但記得算預算。", "快樂要有邊界，才不會變成焦慮。"],
+      ["這件事退一萬步，就眼不見為淨", "退太遠也沒關係，只要不在視線裡就當作沒發生。"],
+      ["一山還有一山高，今天先吃蘿蔔糕", "人生高度先放一邊，煎得恰恰的那塊比較實在。"],
+      ["船到橋頭自然直，但你跟庫拉皮卡都下不了船", "既然暫時靠不了岸，就先在甲板上躺平吹海風吧。"],
+      ["謀事在天，擺爛在我", "老天負責出考題，我負責交白卷，分工明確。"],
+      ["有志者事竟成，但我沒志氣，別找我做事", "能力越大責任越大，幸好我沒什麼能力。"],
+      ["塞翁失馬，不是我偷的", "證據不足請勿隨意指控，而且我連騎馬都不會。"],
+      ["吃得苦中苦，誰愛吃誰吃", "人生已經夠苦了，這份福氣就慷慨讓給有緣人。"],
+      ["見好就收，意思是誰犯賤就找天收", "該停手的時候不停，老天爺的罰單可是不會打折的。"],
+      ["路遙知馬力，沒想到你這麼快就沒力", "才剛起步而已，要不要先喝口水喘一下？"],
+      ["事緩則圓，吃多也圓", "事情沒辦成沒關係，至少肚子的圓度很有成就感。"]
+    ];
+
+    let lastIndex = -1;
+    let isTurning = false;
+
+    const pageNum = document.getElementById("pageNum");
+    const answerText = document.getElementById("answerText");
+    const answerSub = document.getElementById("answerSub");
+    const flipLeaf = document.getElementById("flipLeaf");
+    const flipBtn = document.getElementById("flipBtn");
+    const againBtn = document.getElementById("againBtn");
+
+    function turnPage(excludeLast = false) {
+      if (isTurning) return;
+      isTurning = true;
+
+      let idx = Math.floor(Math.random() * ANSWERS.length);
+      if (excludeLast && ANSWERS.length > 1 && idx === lastIndex) {
+        idx = (idx + 1) % ANSWERS.length;
+      }
+      lastIndex = idx;
+
+      const page = Math.floor(Math.random() * 365) + 1;
+      const [main, sub] = ANSWERS[idx];
+
+      answerText.classList.add("content-fade");
+      answerSub.classList.add("content-fade");
+
+      flipLeaf.classList.remove("active");
+      void flipLeaf.offsetWidth;
+      flipLeaf.classList.add("active");
+
+      setTimeout(() => {
+        pageNum.textContent = `第 ${page} 頁`;
+        answerText.textContent = main;
+        answerSub.textContent = sub;
+        answerText.classList.remove("content-fade");
+        answerSub.classList.remove("content-fade");
+        againBtn.disabled = false;
+      }, 280);
+
+      setTimeout(() => {
+        flipLeaf.classList.remove("active");
+        isTurning = false;
+      }, 650);
+    }
+
+    flipBtn.addEventListener("click", () => turnPage(false));
+    againBtn.addEventListener("click", () => turnPage(true));
+  </script>
+</body>
+</html>
