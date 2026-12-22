@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>煩惱碎紙與燒毀機｜賽博解憂雜貨店</title>
+  <style>
+    :root {
+      --bg-cream: #fbf7f0;
+      --bg-warm: #f3ece1;
+      --surface: #ffffff;
+      --ink: #353835;
+      --muted: #6c726d;
+      --sage: #8aa899;
+      --sage-soft: #e6f0eb;
+      --amber: #d97736;
+      --amber-soft: #fbf0e8;
+      --border: #e5ddd0;
+      --shadow: 0 12px 32px rgba(53, 56, 53, 0.08);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 15% 12%, rgba(138, 168, 153, 0.15), transparent 38%),
+        radial-gradient(circle at 86% 18%, rgba(217, 119, 54, 0.1), transparent 40%),
+        var(--bg-cream);
+      color: var(--ink);
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(10px);
+      background: rgba(251, 247, 240, 0.9);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .back-link:hover {
+      background: var(--bg-warm);
+      border-color: var(--sage);
+    }
+
+    .container {
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 20px 44px;
+      flex: 1;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.6rem, 3.5vw, 2.1rem);
+    }
+
+    .hero p {
+      margin: 0 auto;
+      max-width: 520px;
+      color: var(--muted);
+    }
+
+    /* 模式切換器 */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: var(--bg-warm);
+      border: 1px solid var(--border);
+      padding: 6px;
+      border-radius: 999px;
+      max-width: 360px;
+      margin: 0 auto 22px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      border-radius: 999px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--muted);
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn.active[data-mode="shred"] {
+      background: var(--sage);
+      color: white;
+      box-shadow: 0 4px 12px rgba(138, 168, 153, 0.3);
+    }
+
+    .mode-btn.active[data-mode="burn"] {
+      background: var(--amber);
+      color: white;
+      box-shadow: 0 4px 12px rgba(217, 119, 54, 0.3);
+    }
+
+    .stage {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    /* 輸入區 */
+    .input-box {
+      width: 100%;
+      height: 120px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      font-size: 1rem;
+      font-family: inherit;
+      resize: none;
+      background: #fffdfa;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-box:focus {
+      border-color: var(--sage);
+      box-shadow: 0 0 0 3px rgba(138, 168, 153, 0.15);
+    }
+
+    .input-box.mode-burn-focus:focus {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px rgba(217, 119, 54, 0.15);
+    }
+
+    /* 儀式演示舞台 */
+    .animation-area {
+      position: relative;
+      height: 220px;
+      margin: 20px auto;
+      overflow: hidden;
+      border-radius: var(--radius-md);
+      background: #fdfaf4;
+      border: 1px dashed var(--border);
+    }
+
+    /* 虛擬紙張 */
+    .paper-sheet {
+      position: absolute;
+      top: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 200px;
+      height: 110px;
+      background: #ffffff;
+      border: 1px solid #e0d8c8;
+      border-radius: 4px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+      padding: 10px;
+      font-size: 0.8rem;
+      color: #666;
+      text-align: left;
+      line-height: 1.4;
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    /* 紙張被碎紙機切碎動畫 */
+    .paper-sheet.shredding {
+      animation: paperDownShred 2.5s linear forwards;
+    }
+
+    @keyframes paperDownShred {
+      0% { top: 15px; height: 110px; opacity: 1; }
+      50% { top: 75px; height: 45px; opacity: 1; }
+      100% { top: 105px; height: 0px; opacity: 0; }
+    }
+
+    /* 紙張被燒毀動畫 */
+    .paper-sheet.burning {
+      animation: paperBurn 2.5s ease-in-out forwards;
+      transform-origin: center bottom;
+    }
+
+    @keyframes paperBurn {
+      0% { transform: translateX(-50%) scale(1); filter: none; opacity: 1; }
+      30% { transform: translateX(-50%) scale(1.02); filter: drop-shadow(0 0 8px #ff5500); }
+      70% { background: #2b2420; color: #443; border-color: #1a1512; filter: drop-shadow(0 0 15px #ff3300) grayscale(0.8); }
+      100% { transform: translateX(-50%) translateY(30px) scale(0.6); opacity: 0; filter: contrast(0) brightness(0); }
+    }
+
+    /* 碎紙機機器本體 */
+    .shredder-machine {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 220px;
+      height: 80px;
+      background: #8aa899;
+      border: 3px solid #6b8778;
+      border-radius: 12px;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.06);
+    }
+
+    .shredder-slot {
+      width: 180px;
+      height: 8px;
+      background: #333;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
+
+    .shredder-face {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #fff;
+    }
+
+    /* 碎紙條容器 */
+    .shreds-container {
+      position: absolute;
+      bottom: 5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 180px;
+      height: 40px;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .shred-strip {
+      position: absolute;
+      width: 5px;
+      height: 35px;
+      background: #fff;
+      border-left: 1px solid #ddd;
+      top: -35px;
+    }
+
+    @keyframes dropShred {
+      0% { top: -35px; opacity: 1; }
+      100% { top: 20px; opacity: 0; }
+    }
+
+    /* 燃燒爐/火盆本體 */
+    .burner-machine {
+      position: absolute;
+      bottom: 25px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 190px;
+      height: 90px;
+      background: #4a3e3d;
+      border: 3px solid #2e2626;
+      border-radius: 16px;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.12);
+    }
+
+    .burner-grate {
+      width: 150px;
+      height: 6px;
+      background: #1a1212;
+      border-radius: 3px;
+    }
+
+    .burner-fire {
+      font-size: 1.8rem;
+      animation: flicker 0.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes flicker {
+      0% { transform: scale(0.9); filter: drop-shadow(0 0 2px #ff5500); }
+      100% { transform: scale(1.1); filter: drop-shadow(0 0 10px #ffaa00); }
+    }
+
+    /* 灰燼火花效果 */
+    .ash-particle {
+      position: absolute;
+      background: #ff5500;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 6;
+      animation: floatAsh 1.5s ease-out forwards;
+    }
+
+    @keyframes floatAsh {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; background: #ff7700; }
+      50% { background: #555; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(0.3); opacity: 0; }
+    }
+
+    /* 回報泡泡 */
+    .feedback-banner {
+      background: var(--bg-cream);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin-top: 14px;
+      display: none;
+      animation: popIn 0.3s ease-out forwards;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .btn-action {
+      border: none;
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.05rem;
+      padding: 13px 32px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+      width: 100%;
+      max-width: 260px;
+      margin: 10px auto 0;
+      display: block;
+    }
+
+    .btn-action:hover { filter: brightness(0.96); }
+    .btn-action:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-action.mode-shred { background: var(--sage); }
+    .btn-action.mode-burn { background: var(--amber); }
+
+    .count-tag {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+
+    footer {
+      background: var(--bg-warm);
+      border-top: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+
+    .footer-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      font-size: 0.86rem;
+      color: #4d4a43;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="back-link" href="https://zzxtc2357z-gif.github.io/cyber-relief/">← 回雜貨店首頁</a>
+      <strong id="headerTitle">☕ 日常療癒區・煩惱碎紙機</strong>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1 id="mainTitle">煩惱碎紙與燒毀機</h1>
+      <p id="subTitle">把今天卡住的煩惱打出來，選擇粉碎或燒毀，讓不快化為烏有。</p>
+    </section>
+
+    <!-- 模式切換 -->
+    <div class="mode-switch">
+      <button class="mode-btn active" data-mode="shred" type="button">✂️ 碎紙模式</button>
+      <button class="mode-btn" data-mode="burn" type="button">🔥 燒毀模式</button>
+    </div>
+
+    <section class="stage">
+      <textarea class="input-box" id="worryInput" placeholder="寫下你現在的煩惱、討厭的人事物、或想碎碎唸的話...（僅在本機處理，不會儲存）"></textarea>
+
+      <!-- 儀式動畫舞台 -->
+      <div class="animation-area" id="animArea">
+        <div class="paper-sheet" id="paperSheet">
+          <div id="paperContent">在此輸入你的煩惱...</div>
+        </div>
+
+        <!-- 碎紙機外觀 -->
+        <div class="shredder-machine" id="shredder">
+          <div class="shredder-slot"></div>
+          <div class="shredder-face">✂️ (｡•̀ᴗ-)✧</div>
+        </div>
+
+        <!-- 碎紙容器 -->
+        <div class="shreds-container" id="shredsContainer"></div>
+
+        <!-- 燒毀火盆 (預設隱藏) -->
+        <div class="burner-machine hidden" id="burner">
+          <div class="burner-fire">🔥</div>
+          <div class="burner-grate"></div>
+        </div>
+      </div>
+
+      <button class="btn-action mode-shred" id="actionBtn" type="button">送進碎紙機 ✂️</button>
+
+      <div class="feedback-banner" id="feedbackBanner">
+        <strong id="feedbackText">咔嚓！這件事正式從今天的宇宙除名了。</strong>
+      </div>
+
+      <div class="count-tag">
+        今日已銷毀煩惱：<span id="destroyedCount">0</span> 個
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <strong>【溫馨提示】</strong>本功能僅供娛樂、宣洩與舒壓用途，不具任何專業心理諮商或實質效力。若正面臨嚴重情緒困擾，請洽詢相關專業諮商人士。
+    </div>
+  </footer>
+
+  <script>
+    let currentMode = "shred";
+    let destroyedCount = 0;
+    let isProcessing = false;
+
+    const SHRED_QUOTES = [
+      "咔嚓！這件事正式從今天的宇宙除名了。",
+      "碎成麵條了，現在它只是一堆沒有殺傷力的廢紙。",
+      "收工，不用再替這段鳥事付腦容量租金了。",
+      "已切絲，今日煩惱額度扣除完畢。",
+      "已碎成渣，就算拼回去也看不懂了。"
+    ];
+
+    const BURN_QUOTES = [
+      "呼——化為灰燼，不留痕跡，隨風去吧。",
+      "付之一炬！這頁已經翻過去了，灰都不剩。",
+      "退！退！退！燒得乾乾淨淨，明天又是新的一天。",
+      "灰飛煙滅，這份不爽已經不屬於這個次元了。",
+      "燒毀完畢！心靈大掃除，暖呼呼地重新出發。"
+    ];
+
+    const modeButtons = document.querySelectorAll(".mode-btn");
+    const worryInput = document.getElementById("worryInput");
+    const paperSheet = document.getElementById("paperSheet");
+    const paperContent = document.getElementById("paperContent");
+    const shredder = document.getElementById("shredder");
+    const burner = document.getElementById("burner");
+    const actionBtn = document.getElementById("actionBtn");
+    const feedbackBanner = document.getElementById("feedbackBanner");
+    const feedbackText = document.getElementById("feedbackText");
+    const destroyedCountEl = document.getElementById("destroyedCount");
+    const shredsContainer = document.getElementById("shredsContainer");
+    const animArea = document.getElementById("animArea");
+    const headerTitle = document.getElementById("headerTitle");
+
+    // 同步輸入文字到紙張上
+    worryInput.addEventListener("input", () => {
+      if (worryInput.value.trim() === "") {
+        paperContent.textContent = "在此輸入你的煩惱...";
+      } else {
+        paperContent.textContent = worryInput.value;
+      }
+    });
+
+    // 切換模式
+    modeButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (isProcessing) return;
+        const mode = btn.dataset.mode;
+        currentMode = mode;
+
+        modeButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        if (mode === "shred") {
+          headerTitle.textContent = "☕ 日常療癒區・煩惱碎紙機";
+          actionBtn.className = "btn-action mode-shred";
+          actionBtn.textContent = "送進碎紙機 ✂️";
+          worryInput.classList.remove("mode-burn-focus");
+          shredder.classList.remove("hidden");
+          burner.classList.add("hidden");
+          shredsContainer.classList.remove("hidden");
+        } else {
+          headerTitle.textContent = "☕ 日常療癒區・煩惱燒毀機";
+          actionBtn.className = "btn-action mode-burn";
+          actionBtn.textContent = "點火燒毀 🔥";
+          worryInput.classList.add("mode-burn-focus");
+          shredder.classList.add("hidden");
+          burner.classList.remove("hidden");
+          shredsContainer.classList.add("hidden");
+        }
+        feedbackBanner.style.display = "none";
+      });
+    });
+
+    // 啟動銷毀儀式
+    actionBtn.addEventListener("click", () => {
+      const text = worryInput.value.trim();
+      if (!text || isProcessing) return;
+
+      isProcessing = true;
+      actionBtn.disabled = true;
+      feedbackBanner.style.display = "none";
+
+      if (currentMode === "shred") {
+        // 碎紙動畫
+        paperSheet.className = "paper-sheet shredding";
+        
+        // 產生碎紙絲效果
+        const interval = setInterval(() => {
+          const strip = document.createElement("div");
+          strip.className = "shred-strip";
+          strip.style.left = `${Math.random() * 160 + 10}px`;
+          strip.style.background = ["#fff", "#fdfaf4", "#f2eee5"][Math.floor(Math.random() * 3)];
+          strip.style.animation = `dropShred ${0.4 + Math.random() * 0.3}s linear forwards`;
+          shredsContainer.appendChild(strip);
+          setTimeout(() => strip.remove(), 700);
+        }, 30);
+
+        setTimeout(() => {
+          clearInterval(interval);
+          finishRitual(SHRED_QUOTES);
+        }, 2200);
+
+      } else {
+        // 燒毀動畫
+        paperSheet.className = "paper-sheet burning";
+
+        // 產生火花灰燼
+        const interval = setInterval(() => {
+          const particle = document.createElement("div");
+          particle.className = "ash-particle";
+          const rect = paperSheet.getBoundingClientRect();
+          const areaRect = animArea.getBoundingClientRect();
+          particle.style.left = `${Math.random() * 160 + (areaRect.width / 2 - 80)}px`;
+          particle.style.top = `${Math.random() * 70 + 60}px`;
+          particle.style.width = `${Math.random() * 6 + 2}px`;
+          particle.style.height = particle.style.width;
+          
+          const angle = (Math.random() * Math.PI) - Math.PI / 2; // 向上擴散
+          const dist = 50 + Math.random() * 60;
+          particle.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+          particle.style.setProperty("--dy", `-${Math.sin(angle) * dist + 20}px`);
+
+          animArea.appendChild(particle);
+          setTimeout(() => particle.remove(), 1200);
+        }, 40);
+
+        setTimeout(() => {
+          clearInterval(interval);
+          finishRitual(BURN_QUOTES);
+        }, 2200);
+      }
+    });
+
+    function finishRitual(quoteList) {
+      destroyedCount++;
+      destroyedCountEl.textContent = destroyedCount;
+
+      const randomQuote = quoteList[Math.floor(Math.random() * quoteList.length)];
+      feedbackText.textContent = randomQuote;
+      feedbackBanner.style.display = "block";
+
+      // 重置狀態
+      setTimeout(() => {
+        paperSheet.className = "paper-sheet";
+        paperContent.textContent = "在此輸入你的煩惱...";
+        worryInput.value = "";
+        actionBtn.disabled = false;
+        isProcessing = false;
+      }, 300);
+    }
+  </script>
+</body>
+</html>
