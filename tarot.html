@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>命運洗牌機｜賽博解憂雜貨店</title>
+  <style>
+    :root {
+      --bg-cream: #fbf7f0;
+      --bg-warm: #f3ece1;
+      --surface: #ffffff;
+      --ink: #353835;
+      --muted: #6c726d;
+      --sage: #8aa899;
+      --sage-soft: #e6f0eb;
+      --butter: #e7cf8e;
+      --butter-soft: #fbf5e2;
+      --border: #e5ddd0;
+      --shadow: 0 12px 30px rgba(53, 56, 53, 0.08);
+      --radius-lg: 24px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(138, 168, 153, 0.15), transparent 38%),
+        radial-gradient(circle at 86% 18%, rgba(231, 207, 142, 0.22), transparent 40%),
+        var(--bg-cream);
+      color: var(--ink);
+      line-height: 1.7;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(10px);
+      background: rgba(251, 247, 240, 0.9);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+
+    .back-link:hover {
+      background: var(--bg-warm);
+      border-color: var(--sage);
+    }
+
+    .container {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 20px 44px;
+      flex: 1;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.7rem, 3.6vw, 2.2rem);
+    }
+
+    .hero p {
+      margin: 0 auto 14px;
+      max-width: 580px;
+      color: var(--muted);
+    }
+
+    .btn-primary {
+      border: none;
+      background: var(--sage);
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 11px 24px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { filter: brightness(0.96); }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 0.94rem;
+      padding: 10px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .deck-stage {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+
+    .deck-hint {
+      text-align: center;
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .deck-row {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 680px) {
+      .deck-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    .card-back-btn {
+      aspect-ratio: 3 / 4;
+      border-radius: 14px;
+      border: 1.5px solid var(--butter);
+      background: linear-gradient(155deg, var(--butter-soft), var(--sage-soft));
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .card-back-btn:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+    }
+
+    .card-back-btn.picked {
+      border-color: var(--sage);
+      background: var(--sage);
+      color: #fff;
+    }
+
+    .shuffling .card-back-btn {
+      animation: shuffleWiggle 0.35s ease-in-out infinite alternate;
+    }
+
+    @keyframes shuffleWiggle {
+      from { transform: translateY(0) rotate(-2deg); }
+      to { transform: translateY(-6px) rotate(2deg); }
+    }
+
+    .reading-card {
+      display: none;
+      background: var(--surface);
+      border: 2px solid var(--butter);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      grid-template-columns: minmax(190px, 240px) 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .reading-card.show { display: grid; }
+
+    @media (max-width: 720px) {
+      .reading-card { grid-template-columns: 1fr; }
+    }
+
+    .face-box {
+      aspect-ratio: 3 / 4;
+      border-radius: 18px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-warm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .face-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .face-box.has-img img { display: block; }
+    .face-box.has-img .face-placeholder { display: none; }
+    .face-box.reversed img,
+    .face-box.reversed .face-placeholder { transform: rotate(180deg); }
+
+    .face-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 3px 11px;
+      border-radius: 999px;
+      background: var(--sage-soft);
+      color: #3d584b;
+    }
+
+    .badge.fun {
+      background: var(--butter-soft);
+      border: 1px solid var(--butter);
+      color: #6b5926;
+    }
+
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 1.5rem;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-cream);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--butter-soft);
+      border-color: var(--butter);
+      font-weight: 700;
+    }
+
+    .meaning-box {
+      background: var(--bg-cream);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      font-size: 0.98rem;
+    }
+
+    .advice-box {
+      background: #f7fbf9;
+      border-left: 4px solid var(--sage);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      color: #3d584b;
+      margin-bottom: 16px;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .feedback {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: #466153;
+      min-height: 1.2em;
+    }
+
+    footer {
+      background: var(--bg-warm);
+      border-top: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+
+    .footer-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      font-size: 0.86rem;
+      color: #4d4a43;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="back-link" href="https://zzxtc2357z-gif.github.io/cyber-relief/">← 回雜貨店首頁</a>
+      <strong>🔮 玄學探索區・命運洗牌機</strong>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>命運洗牌機</h1>
+      <p>閉上眼睛，默念一個你最想知道的問題，準備好就洗牌。</p>
+      <button class="btn-primary" type="button" id="shuffleBtn">✦ 洗牌</button>
+    </section>
+
+    <section class="deck-stage" id="deckStage">
+      <div class="deck-hint" id="deckHint">先按「洗牌」，再從蓋著的牌裡挑一張翻開。</div>
+      <div class="deck-row" id="deckRow" aria-label="待抽牌組"></div>
+    </section>
+
+    <article class="reading-card" id="readingCard" aria-live="polite">
+      <div class="face-box" id="faceBox">
+        <img id="faceImg" alt="" />
+        <div class="face-placeholder">
+          <span id="faceEmoji" style="font-size: 2.6rem;">✦</span>
+          <strong id="faceName">愚者</strong>
+        </div>
+      </div>
+
+      <div>
+        <div class="badges">
+          <span class="badge" id="orientationBadge">正位</span>
+          <span class="badge" id="deckPoolBadge">已收錄 22 張牌</span>
+        </div>
+        <h2 class="card-title" id="cardTitle">愚者</h2>
+
+        <div class="tabs" id="tabsRow">
+          <button class="tab-btn active" type="button" data-tab="overall">整體</button>
+          <button class="tab-btn" type="button" data-tab="love">愛情</button>
+          <button class="tab-btn" type="button" data-tab="work">工作</button>
+          <button class="tab-btn" type="button" data-tab="wealth">財運</button>
+        </div>
+
+        <div class="meaning-box" id="meaningBox"></div>
+        <div class="advice-box" id="adviceBox"></div>
+
+        <div class="action-row">
+          <button class="btn-primary" type="button" id="shareBtn">分享小卡</button>
+          <button class="btn-secondary" type="button" id="redrawBtn">再問一題</button>
+        </div>
+        <div class="feedback" id="feedback"></div>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <strong>【溫馨提示】</strong>本功能僅供日常探索與娛樂參考，不具命理保證或專業諮商效果。
+    </div>
+  </footer>
+
+  <script src="tarot-data.js"></script>
+  <script>
+    const DECK = Array.isArray(window.TAROT_DECK) ? window.TAROT_DECK : [];
+    const CARD_COUNT_IN_ROW = 7;
+
+    let currentReading = null;
+    let currentTab = "overall";
+    let isShuffling = false;
+    let hasPicked = false;
+
+    const shuffleBtn = document.getElementById("shuffleBtn");
+    const deckStage = document.getElementById("deckStage");
+    const deckRow = document.getElementById("deckRow");
+    const deckHint = document.getElementById("deckHint");
+    const readingCard = document.getElementById("readingCard");
+    const faceBox = document.getElementById("faceBox");
+    const faceImg = document.getElementById("faceImg");
+    const faceEmoji = document.getElementById("faceEmoji");
+    const faceName = document.getElementById("faceName");
+    const orientationBadge = document.getElementById("orientationBadge");
+    const deckPoolBadge = document.getElementById("deckPoolBadge");
+    const cardTitle = document.getElementById("cardTitle");
+    const meaningBox = document.getElementById("meaningBox");
+    const adviceBox = document.getElementById("adviceBox");
+    const shareBtn = document.getElementById("shareBtn");
+    const redrawBtn = document.getElementById("redrawBtn");
+    const feedback = document.getElementById("feedback");
+
+    function buildDeckRow() {
+      deckRow.innerHTML = "";
+      hasPicked = false;
+      for (let i = 0; i < CARD_COUNT_IN_ROW; i++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "card-back-btn";
+        btn.setAttribute("aria-label", `第 ${i + 1} 張蓋牌`);
+        btn.textContent = "✦";
+        btn.addEventListener("click", () => handlePickCard(btn));
+        deckRow.appendChild(btn);
+      }
+    }
+
+    function drawCard() {
+      const card = DECK[Math.floor(Math.random() * DECK.length)];
+      const isFun = card.type === "fun";
+      const isReversed = !isFun && Math.random() < 0.5;
+      const side = isReversed ? card.reversed : card.upright;
+      return { card, isFun, isReversed, side };
+    }
+
+    function renderMeaningTab() {
+      if (!currentReading) return;
+      const { side } = currentReading;
+      meaningBox.textContent = side[currentTab] || side.overall;
+      adviceBox.textContent = `行動小建議：${side.advice}`;
+    }
+
+    function showReading(reading) {
+      currentReading = reading;
+      currentTab = "overall";
+      document.querySelectorAll(".tab-btn").forEach((t) => {
+        t.classList.toggle("active", t.dataset.tab === "overall");
+      });
+
+      const { card, isFun, isReversed } = reading;
+      cardTitle.textContent = card.name;
+      faceName.textContent = card.name;
+      faceEmoji.textContent = card.emoji || "✦";
+
+      orientationBadge.textContent = isFun ? "✨ 趣味牌" : (isReversed ? "逆位" : "正位");
+      orientationBadge.classList.toggle("fun", isFun);
+      deckPoolBadge.textContent = `已收錄 ${DECK.length} 張牌`;
+
+      faceBox.classList.remove("has-img", "reversed");
+      if (isReversed) faceBox.classList.add("reversed");
+      faceImg.alt = `${card.name}${isReversed ? "（逆位）" : ""}`;
+      faceImg.onload = () => faceBox.classList.add("has-img");
+      faceImg.onerror = () => faceBox.classList.remove("has-img");
+      faceImg.src = card.img || "";
+
+      renderMeaningTab();
+      readingCard.classList.add("show");
+      feedback.textContent = "";
+    }
+
+    function handlePickCard(btn) {
+      if (isShuffling || hasPicked || DECK.length === 0) return;
+      hasPicked = true;
+      btn.classList.add("picked");
+      deckHint.textContent = "已翻開你的指引牌；想換題可按「再問一題」。";
+      showReading(drawCard());
+    }
+
+    function runShuffle() {
+      if (isShuffling || DECK.length === 0) return;
+      isShuffling = true;
+      readingCard.classList.remove("show");
+      deckStage.classList.add("shuffling");
+      deckHint.textContent = "正在洗牌，默念你的問題…";
+      buildDeckRow();
+
+      setTimeout(() => {
+        deckStage.classList.remove("shuffling");
+        isShuffling = false;
+        deckHint.textContent = "洗好了，請點選一張蓋著的牌。";
+      }, 650);
+    }
+
+    shuffleBtn.addEventListener("click", runShuffle);
+    redrawBtn.addEventListener("click", runShuffle);
+
+    document.querySelectorAll(".tab-btn").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        currentTab = tab.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach((t) => {
+          t.classList.toggle("active", t.dataset.tab === currentTab);
+        });
+        renderMeaningTab();
+      });
+    });
+
+    shareBtn.addEventListener("click", async () => {
+      if (!currentReading) return;
+      const { card, isFun, isReversed, side } = currentReading;
+      const tag = isFun ? "趣味牌" : (isReversed ? "逆位" : "正位");
+      const shareText = `【命運洗牌機】${card.name}（${tag}）\n${side.overall}\n行動小建議：${side.advice}`;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: `命運洗牌機｜${card.name}`, text: shareText });
+          feedback.textContent = "已開啟分享視窗";
+          return;
+        } catch {}
+      }
+
+      try {
+        await navigator.clipboard.writeText(shareText);
+        feedback.textContent = "已複製小卡文字，可直接貼上分享";
+      } catch {
+        feedback.textContent = "請手動複製下方牌義分享";
+      }
+    });
+
+    buildDeckRow();
+    deckPoolBadge.textContent = `已收錄 ${DECK.length} 張牌`;
+  </script>
+</body>
+</html>
