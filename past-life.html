@@ -301,7 +301,6 @@
   <main class="container">
     <section class="hero">
       <h1>三生石檔案館</h1>
-      <p>相同生辰時辰永遠命中同一份卷宗；不設重抽、不玩每日限定。雙人模式依關係只掀開對應殘卷，A+B 與 B+A 結果一致、僅置換角色。</p>
       <div class="mode-switch" role="tablist">
         <button class="mode-btn active" type="button" data-mode="solo">單人卷宗</button>
         <button class="mode-btn" type="button" data-mode="couple">雙人合盤</button>
@@ -546,7 +545,7 @@
       const pairKey = [sigA, sigB].sort().join("||");
 
       const deck = window.PAST_LIFE_COUPLE || [];
-      const卷 = deck[fnv1a(pairKey) % deck.length];
+      const 卷 = deck[fnv1a(pairKey) % deck.length];
       const branch = 卷.branches[rel];
       const scrollText = swapPartyText(branch.scroll, nameA, nameB);
       const noteText = swapPartyText(branch.note, nameA, nameB);
