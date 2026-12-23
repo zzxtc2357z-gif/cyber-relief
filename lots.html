@@ -19,6 +19,8 @@
       --peach-soft: #fbf0ea;
       --lavender: #b3a7cf;
       --lavender-soft: #f1eef8;
+      --vermilion: #c93b2b;
+      --vermilion-dark: #8e2318;
       --border: #e5ddd0;
       --shadow: 0 12px 30px rgba(53, 56, 53, 0.08);
       --radius-lg: 24px;
@@ -32,7 +34,7 @@
       font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
       background:
         radial-gradient(circle at 14% 10%, rgba(231, 207, 142, 0.18), transparent 38%),
-        radial-gradient(circle at 86% 18%, rgba(138, 168, 153, 0.16), transparent 40%),
+        radial-gradient(circle at 86% 18%, rgba(201, 59, 43, 0.08), transparent 40%),
         var(--bg-cream);
       color: var(--ink);
       line-height: 1.75;
@@ -96,24 +98,9 @@
       font-size: 0.88rem;
     }
 
-    .step-pill {
-      padding: 4px 12px;
-      border-radius: 999px;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .step-pill.active {
-      background: var(--butter-soft);
-      color: #6b5a2b;
-      font-weight: 700;
-      border: 1px solid var(--butter);
-    }
-
-    .step-pill.done {
-      background: var(--sage-soft);
-      color: #3d584b;
-    }
+    .step-pill { padding: 4px 12px; border-radius: 999px; color: var(--muted); font-weight: 600; }
+    .step-pill.active { background: var(--butter-soft); color: #6b5a2b; font-weight: 700; border: 1px solid var(--butter); }
+    .step-pill.done { background: var(--sage-soft); color: #3d584b; }
 
     .card {
       background: var(--surface);
@@ -124,51 +111,93 @@
       text-align: center;
     }
 
-    .guide-text {
-      max-width: 600px;
-      margin: 0 auto 20px;
-      color: var(--muted);
-      font-size: 0.98rem;
+    .guide-text { max-width: 600px; margin: 0 auto 18px; color: var(--muted); font-size: 0.98rem; }
+
+    .stage-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 24px;
+      border-radius: 999px;
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      margin-bottom: 14px;
+      border: 2px solid transparent;
     }
+
+    .banner-idle  { background: #fdf2f0; color: var(--vermilion-dark); border-color: #e8b7b0; font-size: 1.05rem; letter-spacing: 0.06em; }
+    .banner-sheng { background: #fff1ee; color: var(--vermilion); border-color: var(--vermilion); box-shadow: 0 6px 18px rgba(201, 59, 43, 0.16); }
+    .banner-xiao  { background: var(--butter-soft); color: #7c5c12; border-color: #d9b252; }
+    .banner-yin   { background: var(--lavender-soft); color: #473c6b; border-color: #9b8ec2; }
 
     .visual-stage {
-      width: 180px;
-      height: 120px;
-      margin: 0 auto 18px;
-      border-radius: 18px;
-      background: var(--bg-cream);
-      border: 1.5px dashed var(--border);
+      position: relative;
+      min-height: 170px;
+      margin: 0 auto 16px;
+      max-width: 440px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #fffcf7 0%, #f8f1e6 100%);
+      border: 1.5px solid var(--border);
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-size: 3rem;
-      gap: 12px;
-      transition: transform 0.25s ease;
+      padding: 18px;
+      gap: 10px;
     }
 
-    .visual-stage.shaking {
-      animation: shake 0.45s ease;
+    .bobei-pair { display: flex; align-items: center; justify-content: center; gap: 22px; }
+    .bobei-svg { width: 112px; height: 84px; filter: drop-shadow(0 6px 10px rgba(142, 35, 24, 0.2)); }
+    .bobei-caption { font-size: 0.85rem; color: var(--muted); font-weight: 700; }
+
+    .tube-trigger {
+      appearance: none;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
     }
 
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-8px) rotate(-3deg); }
-      50% { transform: translateX(8px) rotate(3deg); }
-      75% { transform: translateX(-5px) rotate(-2deg); }
+    .tube-svg { width: 138px; height: 150px; filter: drop-shadow(0 8px 14px rgba(142, 35, 24, 0.22)); }
+
+    .shaking .bobei-pair,
+    .shaking .tube-svg {
+      animation: shake-gear 0.46s ease-in-out;
     }
 
-    .result-badge {
-      display: inline-block;
-      padding: 6px 16px;
-      border-radius: 999px;
-      font-weight: 700;
-      margin-bottom: 14px;
-      font-size: 0.95rem;
+    @keyframes shake-gear {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      20% { transform: translateX(-11px) rotate(-7deg); }
+      45% { transform: translateX(11px) rotate(7deg); }
+      70% { transform: translateX(-7px) rotate(-4deg); }
+      85% { transform: translateX(5px) rotate(3deg); }
     }
 
-    .result-sheng { background: var(--sage-soft); color: #315444; border: 1px solid var(--sage); }
-    .result-xiao  { background: var(--butter-soft); color: #6b5a2b; border: 1px solid var(--butter); }
-    .result-yin   { background: var(--lavender-soft); color: #4c436b; border: 1px solid var(--lavender); }
+    .drawn-stick {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 22px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #f3d59b 0%, #dfb162 100%);
+      border: 2px solid #9c6c24;
+      color: #4b2d0a;
+      font-weight: 900;
+      box-shadow: 0 6px 14px rgba(156, 108, 36, 0.22);
+      animation: pop-stick 0.35s ease-out;
+    }
+
+    .drawn-stick .ganzhi-char { font-size: 1.5rem; letter-spacing: 0.16em; }
+
+    @keyframes pop-stick {
+      0% { transform: translateY(14px) scale(0.92); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
 
     .soft-stop {
       max-width: 520px;
@@ -181,13 +210,12 @@
       font-size: 0.9rem;
       display: none;
     }
-
     .soft-stop.show { display: block; }
 
     .locked-box {
       max-width: 440px;
-      margin: 12px auto 18px;
-      padding: 20px;
+      margin: 8px auto 14px;
+      padding: 14px 18px;
       border-radius: var(--radius-md);
       background: var(--bg-warm);
       border: 1.5px dashed #cfc5b4;
@@ -195,23 +223,18 @@
       font-weight: 700;
     }
 
-    .btn-row {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-      flex-wrap: wrap;
-      margin-top: 8px;
-    }
+    .btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
 
     .btn-primary {
       border: none;
-      background: var(--sage);
+      background: var(--vermilion);
       color: #fff;
       font-weight: 700;
       font-size: 1rem;
       padding: 11px 26px;
       border-radius: 999px;
       cursor: pointer;
+      box-shadow: 0 6px 16px rgba(201, 59, 43, 0.22);
     }
 
     .btn-secondary {
@@ -225,45 +248,24 @@
       cursor: pointer;
     }
 
-    /* Step 4 解籤版面 */
     .reveal-wrap { text-align: left; }
-    .reveal-head {
-      display: grid;
-      grid-template-columns: 180px 1fr;
-      gap: 20px;
-      align-items: center;
-      margin-bottom: 18px;
-    }
+    .reveal-head { display: grid; grid-template-columns: 180px 1fr; gap: 20px; align-items: center; margin-bottom: 18px; }
+    @media (max-width: 640px) { .reveal-head { grid-template-columns: 1fr; text-align: center; } }
 
-    @media (max-width: 640px) {
-      .reveal-head { grid-template-columns: 1fr; text-align: center; }
-    }
-
-    .lot-cover {
-      background: var(--butter-soft);
-      border: 1.5px solid var(--butter);
-      border-radius: 16px;
-      padding: 10px;
-      text-align: center;
-    }
-
-    .lot-img {
-      width: 100%;
-      aspect-ratio: 3 / 4;
-      object-fit: cover;
-      border-radius: 10px;
-      display: block;
-    }
-
+    .lot-cover { background: var(--butter-soft); border: 1.5px solid var(--butter); border-radius: 16px; padding: 10px; text-align: center; }
+    .lot-img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; display: block; }
     .lot-fallback {
       width: 100%;
       aspect-ratio: 3 / 4;
       border-radius: 10px;
-      background: linear-gradient(155deg, var(--butter-soft), var(--sage-soft));
+      background: linear-gradient(155deg, #fff1ee, var(--butter-soft));
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-size: 3.2rem;
+      gap: 6px;
+      color: var(--vermilion-dark);
+      font-weight: 900;
     }
 
     .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
@@ -282,7 +284,7 @@
     .poem-box {
       background: var(--bg-cream);
       border: 1.5px solid var(--border);
-      border-left: 5px solid var(--sage);
+      border-left: 5px solid var(--vermilion);
       border-radius: 14px;
       padding: 16px 20px;
       font-size: 1.12rem;
@@ -291,35 +293,16 @@
       line-height: 1.9;
     }
 
-    .explain-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      margin: 18px 0;
-    }
+    .explain-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
+    @media (max-width: 640px) { .explain-grid { grid-template-columns: 1fr; } }
 
-    @media (max-width: 640px) {
-      .explain-grid { grid-template-columns: 1fr; }
-    }
-
-    .explain-card {
-      background: var(--bg-cream);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
-    }
-
+    .explain-card { background: var(--bg-cream); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
     .explain-card h3 { margin: 0 0 6px; font-size: 0.96rem; }
     .explain-card p { margin: 0; font-size: 0.92rem; color: var(--muted); }
 
     .feedback { margin-top: 8px; font-size: 0.86rem; color: #3d584b; text-align: center; min-height: 1.2em; }
 
-    footer {
-      background: var(--bg-warm);
-      border-top: 1px solid var(--border);
-      padding: 16px 20px;
-    }
-
+    footer { background: var(--bg-warm); border-top: 1px solid var(--border); padding: 16px 20px; }
     .footer-inner { max-width: 900px; margin: 0 auto; font-size: 0.86rem; color: #4d4a43; }
   </style>
 </head>
@@ -342,9 +325,7 @@
       </div>
     </section>
 
-    <section class="card" id="stageCard" aria-live="polite">
-      <!-- 由 JS 依狀態機切換渲染 -->
-    </section>
+    <section class="card" id="stageCard" aria-live="polite"></section>
   </main>
 
   <footer>
@@ -358,7 +339,8 @@
     let state = "petition"; // petition | draw | verify | reveal
     let currentLot = null;
     let failCount = 0;
-    let lastCast = null; // { type: 'sheng'|'xiao'|'yin', label: string, hint: string }
+    let lastCast = null; // { type: 'sheng'|'xiao'|'yin', label: string, leftFace: 'flat'|'round', rightFace: 'flat'|'round' }
+    let isAnimating = false;
 
     const stageCard = document.getElementById("stageCard");
 
@@ -372,30 +354,105 @@
       });
     }
 
+    // 紅色筊杯 SVG：flat = 平面（紅漆亮面＋金邊），round = 凸面（深紅弧背＋立體高光）
+    function bobeiSvg(face, flipX = false) {
+      const transform = flipX ? `transform="translate(120,0) scale(-1,1)"` : "";
+      const inner = face === "flat"
+        ? `
+          <path d="M12 52 C14 20, 48 10, 108 18 C114 26, 112 58, 96 68 C62 76, 26 70, 12 52 Z" fill="#d93829" stroke="#7d1c13" stroke-width="3.5"/>
+          <path d="M22 50 C26 28, 54 20, 101 26" fill="none" stroke="#f5c26b" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="64" cy="46" rx="22" ry="10" fill="#a82419" opacity="0.45"/>
+        `
+        : `
+          <path d="M12 52 C16 24, 52 14, 108 22 C113 38, 106 64, 88 70 C54 76, 24 68, 12 52 Z" fill="#9c2116" stroke="#5e120b" stroke-width="3.5"/>
+          <path d="M24 38 C52 24, 82 26, 102 34" fill="none" stroke="#f07b6b" stroke-width="5" stroke-linecap="round" opacity="0.7"/>
+          <path d="M18 54 C46 66, 78 66, 104 56" fill="none" stroke="#470c07" stroke-width="2.5" opacity="0.5"/>
+        `;
+      return `
+        <svg class="bobei-svg" viewBox="0 0 124 84" aria-hidden="true">
+          <g ${transform}>${inner}</g>
+        </svg>
+      `;
+    }
+
+    function tubeSvg() {
+      return `
+        <svg class="tube-svg" viewBox="0 0 140 154" aria-hidden="true">
+          <!-- 籤支 -->
+          <rect x="40" y="10" width="12" height="58" rx="3" fill="#e8c37a" stroke="#7c5219" stroke-width="2" transform="rotate(-14 46 39)"/>
+          <rect x="56" y="6" width="12" height="62" rx="3" fill="#f2d493" stroke="#7c5219" stroke-width="2" transform="rotate(-4 62 37)"/>
+          <rect x="72" y="8" width="12" height="60" rx="3" fill="#e2b768" stroke="#7c5219" stroke-width="2" transform="rotate(6 78 38)"/>
+          <rect x="86" y="14" width="12" height="56" rx="3" fill="#f0cf8b" stroke="#7c5219" stroke-width="2" transform="rotate(15 92 42)"/>
+          <!-- 筒口 -->
+          <ellipse cx="70" cy="56" rx="44" ry="13" fill="#5c140d" stroke="#f2c46d" stroke-width="3"/>
+          <!-- 紅筒身 -->
+          <path d="M26 56 L32 138 Q70 150 108 138 L114 56 Q70 68 26 56 Z" fill="#c93b2b" stroke="#781b12" stroke-width="3"/>
+          <!-- 金箍 -->
+          <path d="M27 72 Q70 84 113 72" fill="none" stroke="#f2c46d" stroke-width="5"/>
+          <path d="M30 124 Q70 136 110 124" fill="none" stroke="#f2c46d" stroke-width="5"/>
+          <!-- 筒身銘文 -->
+          <text x="70" y="109" text-anchor="middle" fill="#ffe6b0" font-size="22" font-weight="900" letter-spacing="4">靈籤</text>
+        </svg>
+      `;
+    }
+
     function castBobei() {
-      // 聖筊 50%、笑筊 25%、陰筊 25%
       const r = Math.random();
       if (r < 0.5) {
-        return { type: "sheng", label: "聖筊（一平一凸）", hint: "頻率對上了！" };
+        return { type: "sheng", label: "聖筊", leftFace: "flat", rightFace: "round" };
       } else if (r < 0.75) {
-        return { type: "xiao", label: "笑筊（兩面皆平）", hint: "神明好像笑了笑，不妨把問題說得更具體一點再試一次。" };
+        return { type: "xiao", label: "笑筊", leftFace: "flat", rightFace: "flat" };
       } else {
-        return { type: "yin", label: "陰筊（兩面皆凸）", hint: "暫時還沒對到頻率，先深呼吸、慢半拍再擲一次。" };
+        return { type: "yin", label: "陰筊", leftFace: "round", rightFace: "round" };
       }
     }
 
-    function renderCastBadge() {
-      if (!lastCast) return "";
-      const cls = lastCast.type === "sheng" ? "result-sheng"
-                : lastCast.type === "xiao" ? "result-xiao" : "result-yin";
-      return `<div class="result-badge ${cls}">${lastCast.label}</div><p class="guide-text" style="margin-bottom:12px;">${lastCast.hint}</p>`;
+    function renderCastStage() {
+      const bannerClass = !lastCast ? "banner-idle"
+        : lastCast.type === "sheng" ? "banner-sheng"
+        : lastCast.type === "xiao" ? "banner-xiao" : "banner-yin";
+      const bannerText = !lastCast ? "尚未擲筊・請誠心請示" : lastCast.label;
+      const left = lastCast ? lastCast.leftFace : "flat";
+      const right = lastCast ? lastCast.rightFace : "round";
+      const faceDesc = !lastCast
+        ? "朱紅筊杯已備妥"
+        : `${left === "flat" ? "左：平面" : "左：凸面"} ／ ${right === "flat" ? "右：平面" : "右：凸面"}`;
+
+      return `
+        <div class="stage-banner ${bannerClass}">${bannerText}</div>
+        <div class="visual-stage" id="visualBox">
+          <div class="bobei-pair">
+            ${bobeiSvg(left, false)}
+            ${bobeiSvg(right, true)}
+          </div>
+          <div class="bobei-caption">${faceDesc}</div>
+        </div>
+      `;
     }
 
     function renderSoftStop() {
       const show = failCount >= 3;
       return `<div class="soft-stop ${show ? "show" : ""}">
-        已經連續 ${failCount} 次還沒擲出聖筊了。今天先不硬求，要不要先喝杯溫水、轉身去敲幾下功德木魚，等心靜一點再來問？
+        已經連續 ${failCount} 次還沒擲出聖筊了。今天先不硬求，要不要先喝杯溫水、去敲幾下功德木魚，等心靜一點再來問？
       </div>`;
+    }
+
+    function runCastAction(onDone) {
+      if (isAnimating) return;
+      isAnimating = true;
+      const box = document.getElementById("visualBox");
+      if (box) box.classList.add("shaking");
+      setTimeout(() => {
+        const res = castBobei();
+        lastCast = res;
+        if (res.type === "sheng") {
+          failCount = 0;
+        } else {
+          failCount += 1;
+        }
+        isAnimating = false;
+        onDone(res);
+      }, 460);
     }
 
     function render() {
@@ -407,8 +464,7 @@
           <p class="guide-text">
             在按下擲筊之前，先讓心慢半拍。請在心裡把你想問的事講清楚——可以是眼前卡住的決定、一段關係，或單純想聽一句提醒（越具體越好）。準備好了，就擲第一筊問問看，願不願意替你出這支籤。
           </p>
-          <div class="visual-stage" id="visualBox">🌙 🌙</div>
-          ${renderCastBadge()}
+          ${renderCastStage()}
           <div class="btn-row">
             <button class="btn-primary" type="button" id="petitionBtn">擲筊請示</button>
           </div>
@@ -416,60 +472,66 @@
         `;
 
         document.getElementById("petitionBtn").addEventListener("click", () => {
-          const box = document.getElementById("visualBox");
-          box.classList.add("shaking");
-          setTimeout(() => {
-            const res = castBobei();
-            lastCast = res;
+          runCastAction((res) => {
             if (res.type === "sheng") {
-              failCount = 0;
               state = "draw";
-            } else {
-              failCount += 1;
             }
             render();
-          }, 360);
+          });
         });
       }
 
       else if (state === "draw") {
         stageCard.innerHTML = `
           <h2 style="margin-top:0;">② 誠心抽籤</h2>
-          <div class="result-badge result-sheng">已得聖筊・可以開始求籤</div>
-          <p class="guide-text">心裡默念剛剛的問題，輕輕按下按鈕，從六十甲子籤筒裡抽出一支籤。</p>
-          <div class="visual-stage" id="visualBox">🎋</div>
+          <div class="stage-banner banner-sheng">聖筊・請點籤筒搖出籤支</div>
+          <p class="guide-text">默念剛剛的問題，點一下紅色籤筒搖一搖，讓籤支跳出來。</p>
+          <div class="visual-stage" id="visualBox">
+            <button class="tube-trigger" type="button" id="tubeBtn" aria-label="搖動籤筒抽籤">
+              ${tubeSvg()}
+              <span class="bobei-caption">點我搖筒出籤</span>
+            </button>
+          </div>
           <div class="btn-row">
-            <button class="btn-primary" type="button" id="drawBtn">抽取籤支</button>
+            <button class="btn-primary" type="button" id="drawBtn">搖筒抽籤</button>
           </div>
         `;
 
-        document.getElementById("drawBtn").addEventListener("click", () => {
+        const triggerDraw = () => {
+          if (isAnimating) return;
           const deck = window.FORTUNE_LOTS || [];
           if (!deck.length) {
             alert("找不到籤詩資料，請確認 lots-data.js 是否已放在同層目錄。");
             return;
           }
+          isAnimating = true;
           const box = document.getElementById("visualBox");
-          box.classList.add("shaking");
+          if (box) box.classList.add("shaking");
           setTimeout(() => {
             currentLot = deck[Math.floor(Math.random() * deck.length)];
             lastCast = null;
             state = "verify";
+            isAnimating = false;
             render();
-          }, 380);
-        });
+          }, 520);
+        };
+
+        document.getElementById("tubeBtn").addEventListener("click", triggerDraw);
+        document.getElementById("drawBtn").addEventListener("click", triggerDraw);
       }
 
       else if (state === "verify") {
         const failedVerify = lastCast && lastCast.type !== "sheng";
         stageCard.innerHTML = `
           <h2 style="margin-top:0;">③ 確認這是不是你的籤</h2>
-          <p class="guide-text" style="margin-bottom:8px;">
-            目前暫定：<strong>第 ${currentLot.id} 籤（${currentLot.ganzhi}）</strong>
-          </p>
-          <div class="locked-box">🔒 籤詩內容暫未揭曉，需得聖筊確認</div>
-          <div class="visual-stage" id="visualBox">🌙 🌙</div>
-          ${renderCastBadge()}
+          <div class="visual-stage" style="min-height:auto; padding:16px; margin-bottom:12px;">
+            <div class="drawn-stick">
+              <span>第 ${currentLot.id} 籤</span>
+              <span class="ganzhi-char">${currentLot.ganzhi}</span>
+            </div>
+          </div>
+          <div class="locked-box">🔒 籤詩內容暫未揭曉，需擲出聖筊確認</div>
+          ${renderCastStage()}
           <div class="btn-row">
             ${failedVerify
               ? `<button class="btn-primary" type="button" id="redrawBtn">重新抽籤</button>`
@@ -481,19 +543,12 @@
         const verifyBtn = document.getElementById("verifyBtn");
         if (verifyBtn) {
           verifyBtn.addEventListener("click", () => {
-            const box = document.getElementById("visualBox");
-            box.classList.add("shaking");
-            setTimeout(() => {
-              const res = castBobei();
-              lastCast = res;
+            runCastAction((res) => {
               if (res.type === "sheng") {
-                failCount = 0;
                 state = "reveal";
-              } else {
-                failCount += 1;
               }
               render();
-            }, 360);
+            });
           });
         }
 
@@ -511,7 +566,9 @@
       else if (state === "reveal") {
         stageCard.innerHTML = `
           <div class="reveal-wrap">
-            <h2 style="margin:0 0 14px; text-align:center;">④ 籤詩已揭曉</h2>
+            <div style="text-align:center; margin-bottom:14px;">
+              <div class="stage-banner banner-sheng">聖筊・籤詩揭曉</div>
+            </div>
             <div class="reveal-head">
               <div class="lot-cover" id="lotCover">
                 <img class="lot-img" id="lotImg" src="${currentLot.img}" alt="第 ${currentLot.id} 籤插圖" />
@@ -546,7 +603,7 @@
           img.remove();
           const fb = document.createElement("div");
           fb.className = "lot-fallback";
-          fb.textContent = currentLot.glyph || "🏮";
+          fb.innerHTML = `<span style="font-size:2rem;">${currentLot.glyph || "🏮"}</span><span>${currentLot.ganzhi}</span>`;
           document.getElementById("lotCover").appendChild(fb);
         };
 
