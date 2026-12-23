@@ -1,6 +1,6 @@
 window.TAROT_DECK = [
   {
-    id: 1, name: "愚者", type: "major", img: "cards/card-001.jpeg", emoji: "🎒",
+    id: 1, name: "愚者", type: "major", img: "cards/00-fool.webp", emoji: "🎒",
     upright: {
       overall: "新的起點正在招手，先踏出第一步比算清楚更重要。",
       love: "帶著輕鬆好奇認識新對象，別急著貼標籤。",
@@ -17,7 +17,7 @@ window.TAROT_DECK = [
     }
   },
   {
-    id: 2, name: "魔術師", type: "major", img: "cards/card-002.jpeg", emoji: "✨",
+    id: 2, name: "魔術師", type: "major", img: "cards/01-magician.webp", emoji: "✨",
     upright: {
       overall: "手邊工具與資源已經夠用，現在缺的是俐落整合。",
       love: "主動表達與清楚溝通會讓好感快速升溫。",
@@ -34,7 +34,7 @@ window.TAROT_DECK = [
     }
   },
   {
-    id: 3, name: "女祭司", type: "major", img: "cards/card-003.jpeg", emoji: "🌙",
+    id: 3, name: "女祭司", type: "major", img: "cards/02-high-priestess.webp", emoji: "🌙",
     upright: {
       overall: "先聽直覺與觀察局勢，答案通常在安靜裡浮現。",
       love: "不急著逼問進度，留白反而能看清真實心意。",
@@ -51,7 +51,7 @@ window.TAROT_DECK = [
     }
   },
   {
-    id: 4, name: "皇后", type: "major", img: "cards/card-004.jpeg", emoji: "🌿",
+    id: 4, name: "皇后", type: "major", img: "cards/03-empress.webp", emoji: "🌿",
     upright: {
       overall: "滋養與收穫的節奏，先照顧好身體與生活質感。",
       love: "陪伴、分享美食與溫柔回應會讓關係更穩。",
@@ -68,7 +68,7 @@ window.TAROT_DECK = [
     }
   },
   {
-    id: 5, name: "皇帝", type: "major", img: "cards/card-005.jpeg", emoji: "🏛️",
+    id: 5, name: "皇帝", type: "major", img: "cards/04-emperor.webp", emoji: "🏛️",
     upright: {
       overall: "建立規則與邊界就能穩住局勢，務實是最大底氣。",
       love: "穩定承諾與清楚界線能帶來安全感。",
@@ -85,7 +85,7 @@ window.TAROT_DECK = [
     }
   },
   {
-    id: 6, name: "教皇", type: "major", img: "cards/card-006.jpeg", emoji: "📜",
+    id: 6, name: "教皇", type: "major", img: "cards/05-hierophant.webp", emoji: "📜",
     upright: {
       overall: "向有經驗的人請益或遵循成熟做法，能少走冤枉路。",
       love: "價值觀契合與互相尊重比一時心動更重要。",
@@ -102,7 +102,7 @@ window.TAROT_DECK = [
     }
   },
   {
-    id: 7, name: "戀人", type: "major", img: "cards/card-007.jpeg", emoji: "💫",
+    id: 7, name: "戀人", type: "major", img: "cards/06-lovers.webp", emoji: "💫",
     upright: {
       overall: "迎來關鍵選擇，順著真心與價值對齊的方向走。",
       love: "雙向奔赴與坦誠對話能把曖昧推向更深連結。",
@@ -119,7 +119,7 @@ window.TAROT_DECK = [
     }
   },
   {
-    id: 8, name: "戰車", type: "major", img: "cards/card-008.jpeg", emoji: "🛡️",
+    id: 8, name: "戰車", type: "major", img: "cards/07-chariot.webp", emoji: "🛡️",
     upright: {
       overall: "鎖定目標全力推進，自律與專注會帶你突破關卡。",
       love: "感情需要一起往前看，別讓外部雜音打亂節奏。",
@@ -136,7 +136,7 @@ window.TAROT_DECK = [
     }
   },
   {
-    id: 9, name: "力量", type: "major", img: "cards/card-009.jpeg", emoji: "🦁",
+    id: 9, name: "力量", type: "major", img: "cards/08-strength.webp", emoji: "🦁",
     upright: {
       overall: "真正的底氣是溫柔且堅定，不用硬碰硬也能過關。",
       love: "包容與耐心能融化防備，安全感會慢慢長出來。",
@@ -153,7 +153,7 @@ window.TAROT_DECK = [
     }
   },
   {
-    id: 10, name: "隱者", type: "major", img: "cards/card-010.jpeg", emoji: "🏮",
+    id: 10, name: "隱者", type: "major", img: "cards/09-hermit.webp", emoji: "🏮",
     upright: {
       overall: "適合抽離喧鬧、獨自整理思緒，燈不用大只要照亮腳邊。",
       love: "給彼此一點獨處空間，反而能看清真正的需求。",
@@ -170,7 +170,7 @@ window.TAROT_DECK = [
     }
   },
   {
-    id: 11, name: "命運之輪", type: "major", img: "cards/card-011.jpeg", emoji: "🎡",
+    id: 11, name: "命運之輪", type: "major", img: "cards/10-wheel-of-fortune.webp", emoji: "🎡",
     upright: {
       overall: "轉折點來了，順著變化借力使力會比硬扛輕鬆。",
       love: "緣分節奏加快，留意日常裡的巧合與邀約。",
@@ -187,7 +187,7 @@ window.TAROT_DECK = [
     }
   },
   {
-    id: 12, name: "吊人", type: "major", img: "cards/card-012.jpeg", emoji: " upside-down",
+    id: 12, name: "吊人", type: "major", img: "cards/12-hanged-man.webp", emoji: " upside-down",
     upright: {
       overall: "強制暫停不是失敗，換個視角看會發現盲點。",
       love: "先放下輸贏與標準答案，理解對方的立場。",
@@ -204,7 +204,7 @@ window.TAROT_DECK = [
     }
   },
   {
-    id: 13, name: "死神", type: "major", img: "cards/card-013.jpeg", emoji: "🍂",
+    id: 13, name: "死神", type: "major", img: "cards/13-death.webp", emoji: "🍂",
     upright: {
       overall: "舊階段告一段落，腾出空間才裝得下新的開始。",
       love: "放下執念或舊劇本，關係才能迎來真實轉變。",
@@ -221,7 +221,7 @@ window.TAROT_DECK = [
     }
   },
   {
-    id: 14, name: "節制", type: "major", img: "cards/card-014.jpeg", emoji: "⚖️",
+    id: 14, name: "節制", type: "major", img: "cards/14-temperance.webp", emoji: "⚖️",
     upright: {
       overall: "調和與中庸最有力，把步調拉回舒服的比例。",
       love: "互相配合、不極端也不冷漠，細水長流。",
@@ -238,7 +238,7 @@ window.TAROT_DECK = [
     }
   },
   {
-    id: 15, name: "惡魔", type: "major", img: "cards/card-015.jpeg", emoji: "⛓️",
+    id: 15, name: "惡魔", type: "major", img: "cards/15-devil.webp", emoji: "⛓️",
     upright: {
       overall: "留意慾望、焦慮或依賴感，看清楚是誰在牽著你。",
       love: "吸引力很強，但也要確認是不是佔有或內耗。",
@@ -255,7 +255,7 @@ window.TAROT_DECK = [
     }
   },
   {
-    id: 16, name: "高塔", type: "major", img: "cards/card-016.jpeg", emoji: "⚡",
+    id: 16, name: "高塔", type: "major", img: "cards/16-tower.webp", emoji: "⚡",
     upright: {
       overall: "計畫可能突然改寫，震掉不穩的底座才安全。",
       love: "隱藏的誤會可能攤開來，痛一下但能見真章。",
@@ -272,7 +272,7 @@ window.TAROT_DECK = [
     }
   },
   {
-    id: 17, name: "星星", type: "major", img: "cards/card-017.jpeg", emoji: "🌟",
+    id: 17, name: "星星", type: "major", img: "cards/17-star.webp", emoji: "🌟",
     upright: {
       overall: "黑暗退去，希望與靈感重新亮起，慢慢走就會到。",
       love: "真誠、溫柔與透明會吸引對的人靠近。",
@@ -289,7 +289,7 @@ window.TAROT_DECK = [
     }
   },
   {
-    id: 18, name: "月亮", type: "major", img: "cards/card-018.jpeg", emoji: "🌫️",
+    id: 18, name: "月亮", type: "major", img: "cards/18-moon.webp", emoji: "🌫️",
     upright: {
       overall: "霧氣很重，現在不是做重大定論的時候。",
       love: "容易敏感多心，沒講開的事先別急著定罪。",
@@ -306,7 +306,7 @@ window.TAROT_DECK = [
     }
   },
   {
-    id: 19, name: "太陽", type: "major", img: "cards/card-019.jpeg", emoji: "☀️",
+    id: 19, name: "太陽", type: "major", img: "cards/19-sun.webp", emoji: "☀️",
     upright: {
       overall: "局勢明朗、能量充足，大方展現自己就會被看見。",
       love: "互動自然愉快，適合約會、分享與直球表達。",
@@ -323,7 +323,7 @@ window.TAROT_DECK = [
     }
   },
   {
-    id: 20, name: "審判", type: "major", img: "cards/card-020.jpeg", emoji: "🔔",
+    id: 20, name: "審判", type: "major", img: "cards/20-judgement.webp", emoji: "🔔",
     upright: {
       overall: "喚醒與回應的時刻，聽見內心真正想翻篇的訊號。",
       love: "適合做重要對話、重新定位或放下舊包袱。",
@@ -340,7 +340,7 @@ window.TAROT_DECK = [
     }
   },
   {
-    id: 21, name: "世界", type: "major", img: "cards/card-021.jpeg", emoji: "🌍",
+    id: 21, name: "世界", type: "major", img: "cards/21-world.webp", emoji: "🌍",
     upright: {
       overall: "一個階段圓滿收尾，也準備好迎接更大的舞台。",
       love: "默契與歸屬感到位，關係進入更成熟的狀態。",
@@ -357,7 +357,7 @@ window.TAROT_DECK = [
     }
   },
   {
-    id: 22, name: "正義", type: "major", img: "cards/card-022.jpeg", emoji: "⚖️",
+    id: 22, name: "正義", type: "major", img: "cards/11-justice.webp", emoji: "⚖️",
     upright: {
       overall: "因果清楚、理性裁決最穩，用證據與規則說話。",
       love: "公平付出與清楚承諾最重要，不玩模糊仗。",
