@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三生石檔案館｜賽博解憂雜貨店</title>
+  <style>
+    :root {
+      --bg-cream: #fbf7f0;
+      --bg-warm: #f3ece1;
+      --surface: #ffffff;
+      --ink: #353835;
+      --muted: #6c726d;
+      --sage: #8aa899;
+      --sage-soft: #e6f0eb;
+      --butter: #e7cf8e;
+      --butter-soft: #fbf5e2;
+      --lavender: #b3a7cf;
+      --lavender-soft: #f1eef8;
+      --border: #e5ddd0;
+      --shadow: 0 12px 30px rgba(53, 56, 53, 0.08);
+      --radius-lg: 24px;
+      --rel-accent: var(--sage);
+      --rel-soft: var(--sage-soft);
+    }
+
+    [data-rel="friend"] {
+      --rel-accent: #6c9684;
+      --rel-soft: #e5f0eb;
+    }
+    [data-rel="lover"] {
+      --rel-accent: #c9967f;
+      --rel-soft: #fbf0ea;
+    }
+    [data-rel="rival"] {
+      --rel-accent: #7e7899;
+      --rel-soft: #efedf7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 14% 10%, rgba(179, 167, 207, 0.16), transparent 38%),
+        radial-gradient(circle at 86% 18%, rgba(231, 207, 142, 0.2), transparent 40%),
+        var(--bg-cream);
+      color: var(--ink);
+      line-height: 1.75;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(10px);
+      background: rgba(251, 247, 240, 0.92);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+
+    .container {
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+      flex: 1;
+    }
+
+    .hero { text-align: center; margin-bottom: 20px; }
+    .hero h1 { margin: 0 0 6px; font-size: clamp(1.75rem, 3.6vw, 2.3rem); }
+    .hero p { margin: 0 auto 16px; max-width: 640px; color: var(--muted); }
+
+    .mode-switch {
+      display: inline-flex;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 8px 20px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .mode-btn.active { background: var(--sage); color: #fff; }
+
+    .panel {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .form-grid.couple-row {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    @media (max-width: 820px) {
+      .form-grid, .form-grid.couple-row { grid-template-columns: 1fr; }
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-cream);
+      color: var(--ink);
+      font-size: 0.94rem;
+    }
+
+    .btn-primary {
+      border: none;
+      background: var(--sage);
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 11px 24px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 9px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .error-msg {
+      margin-top: 10px;
+      color: #9b3d3d;
+      font-size: 0.9rem;
+      font-weight: 700;
+      min-height: 1.3em;
+    }
+
+    .archive-card {
+      display: none;
+      background: var(--surface);
+      border: 2.5px solid var(--rel-accent);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      grid-template-columns: minmax(220px, 280px) 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .archive-card.show { display: grid; }
+    @media (max-width: 780px) { .archive-card { grid-template-columns: 1fr; } }
+
+    .cover-box {
+      background: var(--rel-soft);
+      border: 1.5px solid var(--rel-accent);
+      border-radius: 18px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .cover-img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      border-radius: 12px;
+      display: block;
+      background: var(--bg-warm);
+      margin-bottom: 10px;
+    }
+
+    .cover-fallback {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(155deg, var(--lavender-soft), var(--butter-soft));
+      margin-bottom: 10px;
+      font-size: 3rem;
+    }
+
+    .stamp {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 3px 12px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1.5px solid var(--rel-accent);
+      color: var(--ink);
+    }
+
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .badge {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 3px 11px;
+      border-radius: 999px;
+      background: var(--rel-soft);
+      color: var(--ink);
+      border: 1px solid var(--rel-accent);
+    }
+
+    .section-block {
+      background: var(--bg-cream);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+    }
+
+    .section-block h3 { margin: 0 0 6px; font-size: 1rem; }
+    .section-block p { margin: 0 0 8px; }
+    .section-block p:last-child { margin-bottom: 0; }
+
+    .note-box {
+      background: var(--rel-soft);
+      border-left: 4px solid var(--rel-accent);
+      border-radius: 10px;
+      padding: 12px 15px;
+      font-size: 0.94rem;
+      margin-bottom: 14px;
+    }
+
+    .feedback { margin-top: 8px; font-size: 0.86rem; color: #3d584b; min-height: 1.2em; }
+
+    footer {
+      background: var(--bg-warm);
+      border-top: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+
+    .footer-inner { max-width: 960px; margin: 0 auto; font-size: 0.86rem; color: #4d4a43; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="back-link" href="https://zzxtc2357z-gif.github.io/cyber-relief/">← 回雜貨店首頁</a>
+      <strong>🏮 玄學探索區・三生石檔案館</strong>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>三生石檔案館</h1>
+      <p>相同生辰時辰永遠命中同一份卷宗；不設重抽、不玩每日限定。雙人模式依關係只掀開對應殘卷，A+B 與 B+A 結果一致、僅置換角色。</p>
+      <div class="mode-switch" role="tablist">
+        <button class="mode-btn active" type="button" data-mode="solo">單人卷宗</button>
+        <button class="mode-btn" type="button" data-mode="couple">雙人合盤</button>
+      </div>
+    </section>
+
+    <section class="panel" id="soloPanel">
+      <form id="soloForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="soloName">稱呼（選填）</label>
+            <input id="soloName" type="text" placeholder="例如：阿衡" />
+          </div>
+          <div class="field">
+            <label for="soloDob">出生日期（必填）</label>
+            <input id="soloDob" type="date" required />
+          </div>
+          <div class="field">
+            <label for="soloHour">出生時辰（必填）</label>
+            <select id="soloHour" class="hour-select" required></select>
+          </div>
+          <div class="field">
+            <label for="soloTopic">批註主題</label>
+            <select id="soloTopic">
+              <option value="love">姻緣</option>
+              <option value="work">職場</option>
+              <option value="friend">朋友／默契</option>
+              <option value="self">自我對話</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-primary" type="submit">調閱個人卷宗</button>
+        <div class="error-msg" id="soloError"></div>
+      </form>
+    </section>
+
+    <section class="panel" id="couplePanel" style="display:none;">
+      <form id="coupleForm">
+        <div class="form-grid couple-row">
+          <div class="field">
+            <label for="nameA">甲方稱呼（選填）</label>
+            <input id="nameA" type="text" placeholder="例如：甲方" />
+          </div>
+          <div class="field">
+            <label for="dobA">甲方出生日期（必填）</label>
+            <input id="dobA" type="date" required />
+          </div>
+          <div class="field">
+            <label for="hourA">甲方出生時辰（必填）</label>
+            <select id="hourA" class="hour-select" required></select>
+          </div>
+        </div>
+        <div class="form-grid couple-row">
+          <div class="field">
+            <label for="nameB">乙方稱呼（選填）</label>
+            <input id="nameB" type="text" placeholder="例如：乙方" />
+          </div>
+          <div class="field">
+            <label for="dobB">乙方出生日期（必填）</label>
+            <input id="dobB" type="date" required />
+          </div>
+          <div class="field">
+            <label for="hourB">乙方出生時辰（必填）</label>
+            <select id="hourB" class="hour-select" required></select>
+          </div>
+        </div>
+        <div class="field" style="max-width:280px; margin-bottom:16px;">
+          <label for="coupleRel">想測的關係（只掀開對應殘卷）</label>
+          <select id="coupleRel">
+            <option value="friend">摯友</option>
+            <option value="lover">戀人</option>
+            <option value="rival">敵對</option>
+          </select>
+        </div>
+        <button class="btn-primary" type="submit">調閱雙人殘卷</button>
+        <div class="error-msg" id="coupleError"></div>
+      </form>
+    </section>
+
+    <article class="archive-card" id="archiveCard" data-rel="friend" aria-live="polite">
+      <div class="cover-box" id="coverBox">
+        <img class="cover-img" id="coverImg" alt="卷宗插圖" />
+        <span class="stamp" id="stampLabel">卷宗印記</span>
+      </div>
+
+      <div>
+        <div class="badges" id="badgesRow"></div>
+        <h2 style="margin:0 0 10px; font-size:1.45rem;" id="archiveTitle">卷宗標題</h2>
+        <div id="contentBlocks"></div>
+        <div class="note-box" id="noteBox"></div>
+        <button class="btn-secondary" type="button" id="copyBtn">複製卷宗摘要</button>
+        <div class="feedback" id="feedback"></div>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <strong>【溫馨提示】</strong>本功能為固定規則模擬與娛樂體驗，不具命理保證、八字排盤權威或專業諮商效果。
+    </div>
+  </footer>
+
+  <script src="past-life-solo.js"></script>
+  <script src="past-life-couple.js"></script>
+  <script>
+    const SHICHEN = [
+      { value: "zi", label: "子時（23:00–00:59）" },
+      { value: "chou", label: "丑時（01:00–02:59）" },
+      { value: "yin", label: "寅時（03:00–04:59）" },
+      { value: "mao", label: "卯時（05:00–06:59）" },
+      { value: "chen", label: "辰時（07:00–08:59）" },
+      { value: "si", label: "巳時（09:00–10:59）" },
+      { value: "wu", label: "午時（11:00–12:59）" },
+      { value: "wei", label: "未時（13:00–14:59）" },
+      { value: "shen", label: "申時（15:00–16:59）" },
+      { value: "you", label: "酉時（17:00–18:59）" },
+      { value: "xu", label: "戌時（19:00–20:59）" },
+      { value: "hai", label: "亥時（21:00–22:59）" }
+    ];
+
+    const TOPIC_ADDON = {
+      love: "姻緣視角：注意把感謝與界線講白，別只靠默契猜。",
+      work: "職場視角：先對齊底線與交接節點，再衝刺進度。",
+      friend: "朋友視角：留一點不客氣的吐槽空間，但別踩底線。",
+      self: "自我視角：每週挑一件不用交差的事，親自體驗一次。"
+    };
+
+    const REL_LABEL = { friend: "摯友殘卷", lover: "戀人殘卷", rival: "敵對殘卷" };
+
+    document.querySelectorAll(".hour-select").forEach((sel) => {
+      sel.innerHTML = `<option value="">請選擇 12 時辰</option>` +
+        SHICHEN.map((s) => `<option value="${s.value}">${s.label}</option>`).join("");
+    });
+
+    function fnv1a(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function swapPartyText(text, nameA, nameB) {
+      return text
+        .replaceAll("甲方", `__PARTY_A__`)
+        .replaceAll("乙方", `__PARTY_B__`)
+        .replaceAll("__PARTY_A__", nameA)
+        .replaceAll("__PARTY_B__", nameB);
+    }
+
+    const archiveCard = document.getElementById("archiveCard");
+    const coverBox = document.getElementById("coverBox");
+    const coverImg = document.getElementById("coverImg");
+    const stampLabel = document.getElementById("stampLabel");
+    const badgesRow = document.getElementById("badgesRow");
+    const archiveTitle = document.getElementById("archiveTitle");
+    const contentBlocks = document.getElementById("contentBlocks");
+    const noteBox = document.getElementById("noteBox");
+    const feedback = document.getElementById("feedback");
+    let lastShareText = "";
+
+    function setCoverImage(src, glyph) {
+      coverImg.style.display = "block";
+      const oldFallback = coverBox.querySelector(".cover-fallback");
+      if (oldFallback) oldFallback.remove();
+      coverImg.onerror = () => {
+        coverImg.style.display = "none";
+        const fb = document.createElement("div");
+        fb.className = "cover-fallback";
+        fb.textContent = glyph;
+        coverBox.insertBefore(fb, stampLabel);
+      };
+      coverImg.src = src;
+    }
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.mode;
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        document.getElementById("soloPanel").style.display = mode === "solo" ? "block" : "none";
+        document.getElementById("couplePanel").style.display = mode === "couple" ? "block" : "none";
+        archiveCard.classList.remove("show");
+      });
+    });
+
+    document.getElementById("soloForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("soloError");
+      const name = document.getElementById("soloName").value.trim() || "旅人";
+      const dob = document.getElementById("soloDob").value;
+      const hour = document.getElementById("soloHour").value;
+      const topic = document.getElementById("soloTopic").value;
+
+      if (!dob || !hour) {
+        archiveCard.classList.remove("show");
+        errEl.textContent = "請完整填寫出生日期與 12 時辰，才可調閱卷宗。";
+        return;
+      }
+      errEl.textContent = "";
+
+      const deck = window.PAST_LIFE_SOLO || [];
+      const item = deck[fnv1a(`${dob}|${hour}`) % deck.length];
+      const hourLabel = SHICHEN.find((s) => s.value === hour)?.label || hour;
+
+      archiveCard.dataset.rel = "friend";
+      setCoverImage(item.img, item.glyph);
+      stampLabel.textContent = `SOLO-${item.id}・${item.glyph}`;
+      badgesRow.innerHTML = [name, item.volume, `${dob} ${hourLabel}`]
+        .map((t) => `<span class="badge">${t}</span>`).join("");
+      archiveTitle.textContent = item.role;
+      contentBlocks.innerHTML = `
+        <div class="section-block"><h3>時代場景：${item.era}</h3><p>${item.daily}</p><p>${item.relation}</p></div>
+        <div class="section-block"><h3>前世遺憾</h3><p>${item.regret}</p><p><strong>代表口頭禪：</strong>${item.motto}</p></div>
+      `;
+      noteBox.innerHTML = `<strong>現代批註：</strong>${item.note} ${TOPIC_ADDON[topic]}`;
+      lastShareText = `【三生石檔案館・單人卷宗】${name}｜${item.role}（${item.era}）\n${item.motto}\n現代批註：${item.note}`;
+      feedback.textContent = "";
+      archiveCard.classList.add("show");
+    });
+
+    document.getElementById("coupleForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("coupleError");
+      const nameA = document.getElementById("nameA").value.trim() || "甲方";
+      const nameB = document.getElementById("nameB").value.trim() || "乙方";
+      const dobA = document.getElementById("dobA").value;
+      const hourA = document.getElementById("hourA").value;
+      const dobB = document.getElementById("dobB").value;
+      const hourB = document.getElementById("hourB").value;
+      const rel = document.getElementById("coupleRel").value;
+
+      if (!dobA || !hourA || !dobB || !hourB) {
+        archiveCard.classList.remove("show");
+        errEl.textContent = "甲、乙雙方的出生日期與 12 時辰皆為必填，缺一不可。";
+        return;
+      }
+      errEl.textContent = "";
+
+      const sigA = `${dobA}|${hourA}`;
+      const sigB = `${dobB}|${hourB}`;
+      const pairKey = [sigA, sigB].sort().join("||");
+
+      const deck = window.PAST_LIFE_COUPLE || [];
+      const卷 = deck[fnv1a(pairKey) % deck.length];
+      const branch = 卷.branches[rel];
+      const scrollText = swapPartyText(branch.scroll, nameA, nameB);
+      const noteText = swapPartyText(branch.note, nameA, nameB);
+
+      archiveCard.dataset.rel = rel;
+      setCoverImage(卷.img, 卷.glyph);
+      stampLabel.textContent = `DUO-${卷.id}・${REL_LABEL[rel]}`;
+      badgesRow.innerHTML = [`${nameA} × ${nameB}`, 卷.axis, REL_LABEL[rel]]
+        .map((t) => `<span class="badge">${t}</span>`).join("");
+      archiveTitle.textContent = 卷.title;
+      contentBlocks.innerHTML = `
+        <div class="section-block"><h3>前世殘卷（${REL_LABEL[rel]}）</h3><p>${scrollText}</p></div>
+      `;
+      noteBox.innerHTML = `<strong>現代批註：</strong>${noteText}`;
+      lastShareText = `【三生石檔案館・${REL_LABEL[rel]}】${nameA} × ${nameB}｜${卷.title}\n${scrollText}\n現代批註：${noteText}`;
+      feedback.textContent = "";
+      archiveCard.classList.add("show");
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      if (!lastShareText) return;
+      try {
+        await navigator.clipboard.writeText(lastShareText);
+        feedback.textContent = "已複製卷宗摘要";
+      } catch {
+        feedback.textContent = "請手動選取複製";
+      }
+    });
+  </script>
+</body>
+</html>
