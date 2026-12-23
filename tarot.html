@@ -399,7 +399,6 @@
       <div>
         <div class="badges">
           <span class="badge" id="orientationBadge">正位</span>
-          <span class="badge" id="deckPoolBadge">已收錄 22 張牌</span>
         </div>
         <h2 class="card-title" id="cardTitle">愚者</h2>
 
@@ -450,7 +449,6 @@
     const faceEmoji = document.getElementById("faceEmoji");
     const faceName = document.getElementById("faceName");
     const orientationBadge = document.getElementById("orientationBadge");
-    const deckPoolBadge = document.getElementById("deckPoolBadge");
     const cardTitle = document.getElementById("cardTitle");
     const meaningBox = document.getElementById("meaningBox");
     const adviceBox = document.getElementById("adviceBox");
@@ -526,7 +524,6 @@
 
       orientationBadge.textContent = isFun ? "✨ 趣味牌" : (isReversed ? "逆位" : "正位");
       orientationBadge.classList.toggle("fun", isFun);
-      deckPoolBadge.textContent = `已收錄 ${DECK.length} 張牌`;
 
       faceBox.classList.remove("has-img", "reversed");
       if (isReversed) faceBox.classList.add("reversed");
@@ -674,7 +671,6 @@
 
     buildDeckRow(DEAL_COUNT);
     syncControls();
-    deckPoolBadge.textContent = `已收錄 ${DECK.length} 張牌`;
   </script>
 </body>
 </html>
