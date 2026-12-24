@@ -319,17 +319,17 @@
     const STORAGE_KEY_KNOCKS = "cyberRelief_woodfish_knocks";
 
     const MERIT_POOL = [
-      { delta: 100, weight: 10 },
-      { delta: 10, weight: 50 },
-      { delta: 5, weight: 104 },
-      { delta: 2, weight: 104 },
-      { delta: 1, weight: 104 },
-      { delta: 0, weight: 104 },
-      { delta: -1, weight: 104 },
-      { delta: -2, weight: 104 },
-      { delta: -3, weight: 104 },
-      { delta: -4, weight: 104 },
-      { delta: -5, weight: 104 }
+      { delta: 100, weight: 1 },
+      { delta: 10, weight: 6 },
+      { delta: 5, weight: 13.25 },
+      { delta: 2, weight: 13.25 },
+      { delta: 1, weight: 13.25 },
+      { delta: 0, weight: 13.25 },
+      { delta: -1, weight: 8 },
+      { delta: -2, weight: 8 },
+      { delta: -3, weight: 8 },
+      { delta: -4, weight: 8 },
+      { delta: -5, weight: 8 }
     ];
 
     const woodfishAudio = new Audio("woodfish.mp3");
@@ -413,14 +413,14 @@
 
     let { merit: count, knocks: knockCount } = loadState();
     renderCount(count);
-    dateHintEl.textContent = `今日日期：${getTodayString()}（跨日自動歸零・每 10 敲引磬）`;
+    dateHintEl.textContent = `今日日期：${getTodayString()}（跨日自動歸零）`;
 
     function knock() {
       const today = getTodayString();
       if (localStorage.getItem(STORAGE_KEY_DATE) !== today) {
         count = 0;
         knockCount = 0;
-        dateHintEl.textContent = `今日日期：${today}（跨日自動歸零・每 10 敲引磬）`;
+        dateHintEl.textContent = `今日日期：${today}（跨日自動歸零）`;
       }
 
       knockCount += 1;
