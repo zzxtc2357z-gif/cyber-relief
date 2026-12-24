@@ -316,6 +316,7 @@
   <script>
     const STORAGE_KEY_DATE = "cyberRelief_woodfish_date";
     const STORAGE_KEY_COUNT = "cyberRelief_woodfish_count";
+    const STORAGE_KEY_KNOCKS = "cyberRelief_woodfish_knocks";
 
     const MERIT_POOL = [
       { delta: 100, weight: 10 },
@@ -330,6 +331,11 @@
       { delta: -4, weight: 104 },
       { delta: -5, weight: 104 }
     ];
+
+    const woodfishAudio = new Audio("woodfish.mp3");
+    const bellAudio = new Audio("bell.mp3");
+    woodfishAudio.preload = "auto";
+    bellAudio.preload = "auto";
 
     const meritBadge = document.getElementById("meritBadge");
     const meritCountEl = document.getElementById("meritCount");
@@ -348,21 +354,27 @@
       return `${y}-${m}-${d}`;
     }
 
-    function loadCount() {
+    function loadState() {
       const today = getTodayString();
       const savedDate = localStorage.getItem(STORAGE_KEY_DATE);
       if (savedDate !== today) {
         localStorage.setItem(STORAGE_KEY_DATE, today);
         localStorage.setItem(STORAGE_KEY_COUNT, "0");
-        return 0;
+        localStorage.setItem(STORAGE_KEY_KNOCKS, "0");
+        return { merit: 0, knocks: 0 };
       }
-      const parsed = parseInt(localStorage.getItem(STORAGE_KEY_COUNT) || "0", 10);
-      return Number.isNaN(parsed) ? 0 : parsed;
+      const merit = parseInt(localStorage.getItem(STORAGE_KEY_COUNT) || "0", 10);
+      const knocks = parseInt(localStorage.getItem(STORAGE_KEY_KNOCKS) || "0", 10);
+      return {
+        merit: Number.isNaN(merit) ? 0 : merit,
+        knocks: Number.isNaN(knocks) ? 0 : knocks
+      };
     }
 
-    function saveCount(val) {
+    function saveState(meritVal, knocksVal) {
       localStorage.setItem(STORAGE_KEY_DATE, getTodayString());
-      localStorage.setItem(STORAGE_KEY_COUNT, String(val));
+      localStorage.setItem(STORAGE_KEY_COUNT, String(meritVal));
+      localStorage.setItem(STORAGE_KEY_KNOCKS, String(knocksVal));
     }
 
     function renderCount(val) {
@@ -380,23 +392,43 @@
       return 0;
     }
 
-    // 預留音效擴充點（之後補音檔或合成音可直接寫在這裡）
-    function playWoodfishSound() {}
+    function safePlay(baseAudio) {
+      try {
+        const clip = baseAudio.cloneNode();
+        clip.play().catch(() => {});
+      } catch (_) {
+        try {
+          baseAudio.currentTime = 0;
+          baseAudio.play().catch(() => {});
+        } catch (_) {}
+      }
+    }
 
-    let count = loadCount();
+    function playWoodfishSound(isBellCycle) {
+      safePlay(woodfishAudio);
+      if (isBellCycle) {
+        safePlay(bellAudio);
+      }
+    }
+
+    let { merit: count, knocks: knockCount } = loadState();
     renderCount(count);
-    dateHintEl.textContent = `今日日期：${getTodayString()}（跨日自動歸零）`;
+    dateHintEl.textContent = `今日日期：${getTodayString()}（跨日自動歸零・每 10 敲引磬）`;
 
     function knock() {
       const today = getTodayString();
       if (localStorage.getItem(STORAGE_KEY_DATE) !== today) {
         count = 0;
-        dateHintEl.textContent = `今日日期：${today}（跨日自動歸零）`;
+        knockCount = 0;
+        dateHintEl.textContent = `今日日期：${today}（跨日自動歸零・每 10 敲引磬）`;
       }
+
+      knockCount += 1;
+      const isBellCycle = knockCount % 10 === 0;
 
       const delta = pickWeightedDelta();
       count += delta;
-      saveCount(count);
+      saveState(count, knockCount);
       renderCount(count);
 
       fishBtn.classList.remove("hit");
@@ -429,7 +461,7 @@
       fishArea.appendChild(floatEl);
       setTimeout(() => floatEl.remove(), 920);
 
-      playWoodfishSound();
+      playWoodfishSound(isBellCycle);
     }
 
     fishBtn.addEventListener("click", knock);
@@ -437,7 +469,8 @@
 
     resetBtn.addEventListener("click", () => {
       count = 0;
-      saveCount(0);
+      knockCount = 0;
+      saveState(0, 0);
       renderCount(0);
     });
   </script>
