@@ -54,7 +54,7 @@ footer{font-size:.85rem;color:var(--muted);text-align:center;padding:16px;backgr
 <footer>【溫馨提示】本功能僅供娛樂與舒壓，不代表任何宗教裁決，重大決定請多方評估。</footer>
 <canvas id="fx"></canvas>
 <script>
-// 音檔：上傳同名檔案到同一層資料夾即可生效
+// 音檔：若有上傳同名 MP3 會優先播放；沒有則自動退回 Web Audio 合成音
 const SOUND_THROW = "bobei-throw.mp3";
 const SOUND_WIN = "bobei-win.mp3";
 // 神明圖片：img 欄位是檔名，建議 600×600 正方形
@@ -77,7 +77,7 @@ const GODS = [
   yin:["準備尚未周全，再複習一輪。", "先別急著交卷。", "手機放遠一些，靜心再議。", "此時不宜，先打好根基。", "欲速則不達，緩緩圖之。", "計畫仍有漏洞，再訂正一遍。"]},
  {name:"媽祖娘娘",icon:"🌊",img:"god-mazu.jpg",
   holy:["風平浪靜，安心啟程。", "好，出門記得注意安全。", "順風順水，照你的步調走。", "放心去吧，記得向家人報聲平安。", "可以的，孩子，踏穩每一步。", "時候到了，安心前行。"],
-  laugh:["是不是只想聽好聽的話呀？", "浪花太大沒聽清，換個問法。", "先深呼吸，再慢慢問。", "孩子，你心裡其實明白的。", "一次問一件事，不急。", "笑一笑，事情沒有你想的那麼糟。"],
+  laugh:["是不是只想聽好聽的話呀？", "浪花太大沒聽清，換個問法。", "先深呼吸，再慢慢問。", "孩子，你心裡其實明白。", "一次問一件事，不急。", "笑一笑，事情沒有你想的那麼糟。"],
   yin:["先靠港休息，晚點再出發。", "這趟緩一緩，多留點餘裕。", "別勉強自己。", "風浪未定，再等一等。", "眼下不宜，先顧好身子。", "回頭看看，還有事情沒準備好。"]},
  {name:"觀音菩薩",icon:"🪷",img:"god-guanyin.jpg",
   holy:["可以的，帶著善意去做。", "安心前行，一切自有照應。", "這一步走得，記得也善待自己。", "好，心定了，路就清楚了。", "去吧，慢慢做，穩穩走。", "時候正好，放下擔心試試看。"],
@@ -89,7 +89,7 @@ const GODS = [
   yin:["先緩一緩，不急於現在。", "再觀察一陣子比較穩當。", "今天宜休息，改天再議。"]}
 ];
 const $=id=>document.getElementById(id);
-let god=GODS[0], busy=false;
+let god=GODS[0], busy=false, bobeiCtx=null;
 
 GODS.forEach((g,i)=>{
   const b=document.createElement("button");
@@ -107,7 +107,66 @@ const cup=(flat,flip)=>`<svg class="cup" viewBox="0 0 110 58" aria-hidden="true"
 ${flat?'<path d="M14 16Q55 3 96 16Q55 30 14 16Z" fill="#f3c3a2"/>':'<path d="M20 25Q42 46 72 44" fill="none" stroke="#e8776a" stroke-width="6" stroke-linecap="round"/>'}</g></svg>`;
 $("cups").innerHTML=cup(false,false)+cup(false,true);
 
-const play=src=>new Audio(src).play().catch(()=>{}); // 沒有音檔時安靜略過
+function ensureBobeiCtx(){
+  const Ctx=window.AudioContext||window.webkitAudioContext;
+  if(!Ctx)return null;
+  if(!bobeiCtx)bobeiCtx=new Ctx();
+  if(bobeiCtx.state==="suspended")bobeiCtx.resume().catch(()=>{});
+  return bobeiCtx;
+}
+
+function woodClack(ctx,startTime,freq,peak,decay){
+  const osc=ctx.createOscillator();
+  osc.type="triangle";
+  osc.frequency.setValueAtTime(freq,startTime);
+  osc.frequency.exponentialRampToValueAtTime(freq*0.45,startTime+decay);
+
+  const gain=ctx.createGain();
+  gain.gain.setValueAtTime(0.001,startTime);
+  gain.gain.linearRampToValueAtTime(peak,startTime+0.006);
+  gain.gain.exponentialRampToValueAtTime(0.001,startTime+decay);
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(startTime);
+  osc.stop(startTime+decay+0.02);
+}
+
+function synthThrowSound(){
+  const ctx=ensureBobeiCtx();
+  if(!ctx)return;
+  const now=ctx.currentTime;
+  // 模擬兩塊木筊落地後連彈
+  woodClack(ctx,now+0.68,310,0.26,0.09);
+  woodClack(ctx,now+0.72,355,0.22,0.08);
+  woodClack(ctx,now+0.84,290,0.14,0.07);
+  woodClack(ctx,now+0.95,330,0.07,0.05);
+}
+
+function synthWinSound(){
+  const ctx=ensureBobeiCtx();
+  if(!ctx)return;
+  const now=ctx.currentTime;
+  [523.25,659.25,783.99].forEach((freq,idx)=>{
+    const t=now+idx*0.09;
+    const osc=ctx.createOscillator();
+    osc.type="sine";
+    osc.frequency.setValueAtTime(freq,t);
+    const g=ctx.createGain();
+    g.gain.setValueAtTime(0.001,t);
+    g.gain.linearRampToValueAtTime(0.11,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.001,t+0.55);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t+0.6);
+  });
+}
+
+function playSound(src,fallback){
+  const audio=new Audio(src);
+  audio.play().catch(()=>{ if(fallback)fallback(); });
+}
 
 function toss(){
   if(busy)return; busy=true; $("go").disabled=true; stopFx();
@@ -115,14 +174,14 @@ function toss(){
   $("result").innerHTML=""; $("cups").classList.remove("laugh");
   $("cups").innerHTML=cup(a,false)+cup(b,true);
   document.querySelectorAll(".cup").forEach(c=>c.classList.add("toss"));
-  play(SOUND_THROW);
+  playSound(SOUND_THROW,synthThrowSound);
   setTimeout(()=>{
     document.querySelectorAll(".cup").forEach(c=>c.classList.remove("toss"));
     const type=a!==b?"holy":a?"laugh":"yin";
     const info={holy:["holy","聖筊","神明應允！"],laugh:["laughs","笑筊","再想想，換個問法。"],yin:["yin","陰筊","暫時不宜，緩一緩。"]}[type];
     const list=god[type];
     $("result").innerHTML=`<div class="${info[0]}"><p class="big">${info[1]}</p><strong>${info[2]}</strong><p>${list[Math.floor(Math.random()*list.length)]}</p></div>`;
-    if(type==="holy"){play(SOUND_WIN);fireworks();}
+    if(type==="holy"){playSound(SOUND_WIN,synthWinSound);fireworks();}
     if(type==="laugh")$("cups").classList.add("laugh");
     busy=false; $("go").disabled=false; $("go").textContent="再擲一次";
   },1300);
