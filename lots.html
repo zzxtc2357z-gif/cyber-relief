@@ -1,340 +1,4 @@
-<!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>靈籤閣｜賽博解憂雜貨店</title>
-  <style>
-    :root {
-      --bg-cream: #fbf7f0;
-      --bg-warm: #f3ece1;
-      --surface: #ffffff;
-      --ink: #353835;
-      --muted: #6c726d;
-      --sage: #8aa899;
-      --sage-soft: #e6f0eb;
-      --butter: #e7cf8e;
-      --butter-soft: #fbf5e2;
-      --peach: #e7b59b;
-      --peach-soft: #fbf0ea;
-      --lavender: #b3a7cf;
-      --lavender-soft: #f1eef8;
-      --vermilion: #c93b2b;
-      --vermilion-dark: #8e2318;
-      --border: #e5ddd0;
-      --shadow: 0 12px 30px rgba(53, 56, 53, 0.08);
-      --radius-lg: 24px;
-      --radius-md: 16px;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
-      background:
-        radial-gradient(circle at 14% 10%, rgba(231, 207, 142, 0.18), transparent 38%),
-        radial-gradient(circle at 86% 18%, rgba(201, 59, 43, 0.08), transparent 40%),
-        var(--bg-cream);
-      color: var(--ink);
-      line-height: 1.75;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      backdrop-filter: blur(10px);
-      background: rgba(251, 247, 240, 0.92);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .topbar-inner {
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 12px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .back-link {
-      text-decoration: none;
-      color: var(--ink);
-      font-weight: 700;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 0.9rem;
-    }
-
-    .container {
-      max-width: 900px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 28px 20px 48px;
-      flex: 1;
-    }
-
-    .hero { text-align: center; margin-bottom: 22px; }
-    .hero h1 { margin: 0 0 12px; font-size: clamp(1.75rem, 3.6vw, 2.3rem); }
-
-    .stepper {
-      display: inline-flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 999px;
-      box-shadow: var(--shadow);
-      font-size: 0.88rem;
-    }
-
-    .step-pill { padding: 4px 12px; border-radius: 999px; color: var(--muted); font-weight: 600; }
-    .step-pill.active { background: var(--butter-soft); color: #6b5a2b; font-weight: 700; border: 1px solid var(--butter); }
-    .step-pill.done { background: var(--sage-soft); color: #3d584b; }
-
-    .card {
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 28px 24px;
-      box-shadow: var(--shadow);
-      text-align: center;
-    }
-
-    .guide-text { max-width: 600px; margin: 0 auto 18px; color: var(--muted); font-size: 0.98rem; }
-
-    .stage-banner {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 24px;
-      border-radius: 999px;
-      font-size: 1.45rem;
-      font-weight: 900;
-      letter-spacing: 0.14em;
-      margin-bottom: 14px;
-      border: 2px solid transparent;
-    }
-
-    .banner-idle  { background: #fdf2f0; color: var(--vermilion-dark); border-color: #e8b7b0; font-size: 1.05rem; letter-spacing: 0.06em; }
-    .banner-sheng { background: #fff1ee; color: var(--vermilion); border-color: var(--vermilion); box-shadow: 0 6px 18px rgba(201, 59, 43, 0.16); }
-    .banner-xiao  { background: var(--butter-soft); color: #7c5c12; border-color: #d9b252; }
-    .banner-yin   { background: var(--lavender-soft); color: #473c6b; border-color: #9b8ec2; }
-
-    .visual-stage {
-      position: relative;
-      min-height: 170px;
-      margin: 0 auto 16px;
-      max-width: 440px;
-      border-radius: 20px;
-      background: linear-gradient(180deg, #fffcf7 0%, #f8f1e6 100%);
-      border: 1.5px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      gap: 10px;
-    }
-
-    .bobei-pair { display: flex; align-items: center; justify-content: center; gap: 22px; }
-    .bobei-svg { width: 112px; height: 84px; filter: drop-shadow(0 6px 10px rgba(142, 35, 24, 0.2)); }
-    .bobei-caption { font-size: 0.85rem; color: var(--muted); font-weight: 700; }
-
-    .tube-trigger {
-      appearance: none;
-      border: none;
-      background: transparent;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 12px;
-    }
-
-    .tube-svg { width: 138px; height: 150px; filter: drop-shadow(0 8px 14px rgba(142, 35, 24, 0.22)); }
-
-    .shaking .bobei-pair,
-    .shaking .tube-svg {
-      animation: shake-gear 0.46s ease-in-out;
-    }
-
-    @keyframes shake-gear {
-      0%, 100% { transform: translateX(0) rotate(0deg); }
-      20% { transform: translateX(-11px) rotate(-7deg); }
-      45% { transform: translateX(11px) rotate(7deg); }
-      70% { transform: translateX(-7px) rotate(-4deg); }
-      85% { transform: translateX(5px) rotate(3deg); }
-    }
-
-    .drawn-stick {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 22px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #f3d59b 0%, #dfb162 100%);
-      border: 2px solid #9c6c24;
-      color: #4b2d0a;
-      font-weight: 900;
-      box-shadow: 0 6px 14px rgba(156, 108, 36, 0.22);
-      animation: pop-stick 0.35s ease-out;
-    }
-
-    .drawn-stick .ganzhi-char { font-size: 1.5rem; letter-spacing: 0.16em; }
-
-    @keyframes pop-stick {
-      0% { transform: translateY(14px) scale(0.92); opacity: 0; }
-      100% { transform: translateY(0) scale(1); opacity: 1; }
-    }
-
-    .soft-stop {
-      max-width: 520px;
-      margin: 14px auto 0;
-      padding: 12px 16px;
-      border-radius: 14px;
-      background: var(--peach-soft);
-      border: 1px solid var(--peach);
-      color: #6b4130;
-      font-size: 0.9rem;
-      display: none;
-    }
-    .soft-stop.show { display: block; }
-
-    .locked-box {
-      max-width: 440px;
-      margin: 8px auto 14px;
-      padding: 14px 18px;
-      border-radius: var(--radius-md);
-      background: var(--bg-warm);
-      border: 1.5px dashed #cfc5b4;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
-
-    .btn-primary {
-      border: none;
-      background: var(--vermilion);
-      color: #fff;
-      font-weight: 700;
-      font-size: 1rem;
-      padding: 11px 26px;
-      border-radius: 999px;
-      cursor: pointer;
-      box-shadow: 0 6px 16px rgba(201, 59, 43, 0.22);
-    }
-
-    .btn-secondary {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink);
-      font-weight: 600;
-      font-size: 0.94rem;
-      padding: 10px 20px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    .reveal-wrap { text-align: left; }
-    .reveal-head { display: grid; grid-template-columns: 180px 1fr; gap: 20px; align-items: center; margin-bottom: 18px; }
-    @media (max-width: 640px) { .reveal-head { grid-template-columns: 1fr; text-align: center; } }
-
-    .lot-cover { background: var(--butter-soft); border: 1.5px solid var(--butter); border-radius: 16px; padding: 10px; text-align: center; }
-    .lot-img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; display: block; }
-    .lot-fallback {
-      width: 100%;
-      aspect-ratio: 3 / 4;
-      border-radius: 10px;
-      background: linear-gradient(155deg, #fff1ee, var(--butter-soft));
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      color: var(--vermilion-dark);
-      font-weight: 900;
-    }
-
-    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-    @media (max-width: 640px) { .badges { justify-content: center; } }
-
-    .badge {
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      background: var(--butter-soft);
-      border: 1px solid var(--butter);
-      color: #5c4c22;
-    }
-
-    .poem-box {
-      background: var(--bg-cream);
-      border: 1.5px solid var(--border);
-      border-left: 5px solid var(--vermilion);
-      border-radius: 14px;
-      padding: 16px 20px;
-      font-size: 1.12rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      line-height: 1.9;
-    }
-
-    .explain-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
-    @media (max-width: 640px) { .explain-grid { grid-template-columns: 1fr; } }
-
-    .explain-card { background: var(--bg-cream); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
-    .explain-card h3 { margin: 0 0 6px; font-size: 0.96rem; }
-    .explain-card p { margin: 0; font-size: 0.92rem; color: var(--muted); }
-
-    .feedback { margin-top: 8px; font-size: 0.86rem; color: #3d584b; text-align: center; min-height: 1.2em; }
-
-    footer { background: var(--bg-warm); border-top: 1px solid var(--border); padding: 16px 20px; }
-    .footer-inner { max-width: 900px; margin: 0 auto; font-size: 0.86rem; color: #4d4a43; }
-  </style>
-</head>
-<body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="back-link" href="https://zzxtc2357z-gif.github.io/cyber-relief/">← 回雜貨店首頁</a>
-      <strong>🙏 信仰尋求區・靈籤閣</strong>
-    </div>
-  </header>
-
-  <main class="container">
-    <section class="hero">
-      <h1>靈籤閣</h1>
-      <div class="stepper" aria-label="求籤步驟">
-        <span class="step-pill active" id="pill1">① 請示</span>
-        <span class="step-pill" id="pill2">② 抽籤</span>
-        <span class="step-pill" id="pill3">③ 允筊</span>
-        <span class="step-pill" id="pill4">④ 解籤</span>
-      </div>
-    </section>
-
-    <section class="card" id="stageCard" aria-live="polite"></section>
-  </main>
-
-  <footer>
-    <div class="footer-inner">
-      <strong>【溫馨提示】</strong>本功能為趣味體驗與日常舒壓用途，不具任何科學依據或專業建議效力。若正面臨重大決策或困擾，請洽詢相關領域專業人士協助。
-    </div>
-  </footer>
-
-  <script src="lots-data.js"></script>
+<script src="lots-data.js"></script>
   <script>
     let state = "petition"; // petition | draw | verify | reveal
     let currentLot = null;
@@ -342,7 +6,94 @@
     let lastCast = null; // { type: 'sheng'|'xiao'|'yin', label: string, leftFace: 'flat'|'round', rightFace: 'flat'|'round' }
     let isAnimating = false;
 
+    let lotAudioCtx = null;
+    const LOT_SOUND_BOBEI = "bobei-throw.mp3";   // 選填：有上傳同層 MP3 會優先播
+    const LOT_SOUND_SHAKE = "lot-shake.mp3";    // 選填：有上傳同層 MP3 會優先播
+
     const stageCard = document.getElementById("stageCard");
+
+    function ensureLotAudioCtx() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!lotAudioCtx) lotAudioCtx = new Ctx();
+      if (lotAudioCtx.state === "suspended") lotAudioCtx.resume().catch(() => {});
+      return lotAudioCtx;
+    }
+
+    function createLotNoise(ctx, sec = 0.6) {
+      const len = Math.max(1, Math.floor(ctx.sampleRate * sec));
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      return buf;
+    }
+
+    function triggerLotClack(ctx, startTime, freq = 340, peak = 0.22, decay = 0.08) {
+      const osc = ctx.createOscillator();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, startTime);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.45, startTime + decay);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.001, startTime);
+      gain.gain.linearRampToValueAtTime(peak, startTime + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + decay);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + decay + 0.02);
+    }
+
+    function synthLotBobeiSound() {
+      const ctx = ensureLotAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      triggerLotClack(ctx, now + 0.14, 310, 0.25, 0.09);
+      triggerLotClack(ctx, now + 0.17, 355, 0.22, 0.08);
+      triggerLotClack(ctx, now + 0.28, 290, 0.14, 0.07);
+      triggerLotClack(ctx, now + 0.38, 330, 0.07, 0.05);
+    }
+
+    function synthLotShakeSound(durationMs = 520) {
+      const ctx = ensureLotAudioCtx();
+      if (!ctx) return;
+      const sec = durationMs / 1000;
+      const now = ctx.currentTime;
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = createLotNoise(ctx, sec + 0.08);
+
+      const bp = ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.setValueAtTime(2400, now);
+      bp.Q.setValueAtTime(0.9, now);
+
+      const nGain = ctx.createGain();
+      nGain.gain.setValueAtTime(0.001, now);
+      nGain.gain.linearRampToValueAtTime(0.14, now + 0.04);
+      nGain.gain.setValueAtTime(0.12, now + Math.max(0.06, sec - 0.1));
+      nGain.gain.exponentialRampToValueAtTime(0.001, now + sec);
+
+      noise.connect(bp);
+      bp.connect(nGain);
+      nGain.connect(ctx.destination);
+      noise.start(now);
+      noise.stop(now + sec + 0.04);
+
+      const hits = Math.max(2, Math.floor(durationMs / 110));
+      for (let i = 0; i < hits; i++) {
+        const t = now + i * 0.1 + Math.random() * 0.03;
+        triggerLotClack(ctx, t, 640 + Math.random() * 460, 0.08 + Math.random() * 0.05, 0.035);
+      }
+    }
+
+    function playLotSound(mp3Src, fallbackFn) {
+      const audio = new Audio(mp3Src);
+      audio.play().catch(() => {
+        if (fallbackFn) fallbackFn();
+      });
+    }
 
     function updateStepper() {
       const order = ["petition", "draw", "verify", "reveal"];
@@ -354,7 +105,6 @@
       });
     }
 
-    // 紅色筊杯 SVG：flat = 平面（紅漆亮面＋金邊），round = 凸面（深紅弧背＋立體高光）
     function bobeiSvg(face, flipX = false) {
       const transform = flipX ? `transform="translate(120,0) scale(-1,1)"` : "";
       const inner = face === "flat"
@@ -378,19 +128,14 @@
     function tubeSvg() {
       return `
         <svg class="tube-svg" viewBox="0 0 140 154" aria-hidden="true">
-          <!-- 籤支 -->
           <rect x="40" y="10" width="12" height="58" rx="3" fill="#e8c37a" stroke="#7c5219" stroke-width="2" transform="rotate(-14 46 39)"/>
           <rect x="56" y="6" width="12" height="62" rx="3" fill="#f2d493" stroke="#7c5219" stroke-width="2" transform="rotate(-4 62 37)"/>
           <rect x="72" y="8" width="12" height="60" rx="3" fill="#e2b768" stroke="#7c5219" stroke-width="2" transform="rotate(6 78 38)"/>
           <rect x="86" y="14" width="12" height="56" rx="3" fill="#f0cf8b" stroke="#7c5219" stroke-width="2" transform="rotate(15 92 42)"/>
-          <!-- 筒口 -->
           <ellipse cx="70" cy="56" rx="44" ry="13" fill="#5c140d" stroke="#f2c46d" stroke-width="3"/>
-          <!-- 紅筒身 -->
           <path d="M26 56 L32 138 Q70 150 108 138 L114 56 Q70 68 26 56 Z" fill="#c93b2b" stroke="#781b12" stroke-width="3"/>
-          <!-- 金箍 -->
           <path d="M27 72 Q70 84 113 72" fill="none" stroke="#f2c46d" stroke-width="5"/>
           <path d="M30 124 Q70 136 110 124" fill="none" stroke="#f2c46d" stroke-width="5"/>
-          <!-- 筒身銘文 -->
           <text x="70" y="109" text-anchor="middle" fill="#ffe6b0" font-size="22" font-weight="900" letter-spacing="4">靈籤</text>
         </svg>
       `;
@@ -440,6 +185,7 @@
     function runCastAction(onDone) {
       if (isAnimating) return;
       isAnimating = true;
+      playLotSound(LOT_SOUND_BOBEI, synthLotBobeiSound);
       const box = document.getElementById("visualBox");
       if (box) box.classList.add("shaking");
       setTimeout(() => {
@@ -505,6 +251,7 @@
             return;
           }
           isAnimating = true;
+          playLotSound(LOT_SOUND_SHAKE, () => synthLotShakeSound(520));
           const box = document.getElementById("visualBox");
           if (box) box.classList.add("shaking");
           setTimeout(() => {
@@ -630,5 +377,3 @@
 
     render();
   </script>
-</body>
-</html>
