@@ -124,6 +124,18 @@
     .date-hint {
       font-size: 0.82rem;
       color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .global-range {
+      display: inline-block;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #3d584b;
+      background: var(--sage-soft);
+      border: 1px solid rgba(138, 168, 153, 0.45);
+      border-radius: 999px;
+      padding: 4px 14px;
       margin-bottom: 14px;
     }
 
@@ -275,7 +287,8 @@
 
     <section class="stage">
       <div class="merit-badge" id="meritBadge">今日功德：<span id="meritCount">0</span></div>
-      <div class="date-hint" id="dateHint">每日跨日自動歸零（紀錄僅存於本機瀏覽器）</div>
+      <div class="date-hint" id="dateHint">個人功德存於本機（跨日自動歸零）</div>
+      <div class="global-range" id="globalMeritRange">今日全站最高：— ／ 最低：—</div>
 
       <div class="fish-area" id="fishArea">
         <button class="fish-btn" id="fishBtn" type="button" aria-label="敲擊木魚">
@@ -309,7 +322,7 @@
 
   <footer>
     <div class="footer-inner">
-      <strong>【溫馨提示】</strong>本功能僅供娛樂、趣味體驗與日常舒壓用途，不具宗教效力或任何專業建議。
+      <strong>【溫馨提示】</strong>本功能僅供娛樂、趣味體驗與日常舒壓用途，不具宗教效力或任何專業建議；今日全站最高／最低會同步至雲端統計。
     </div>
   </footer>
 
@@ -317,6 +330,7 @@
     const STORAGE_KEY_DATE = "cyberRelief_woodfish_date";
     const STORAGE_KEY_COUNT = "cyberRelief_woodfish_count";
     const STORAGE_KEY_KNOCKS = "cyberRelief_woodfish_knocks";
+    const SCOREBOARD_ENDPOINT = "https://script.google.com/macros/s/AKfycbx8Nr81fXCOd_MHnqY_pPxGWCdqTJf1UC19rzZHgaQxdfRt8mjGtPW26b6Gllsj64b3/exec";
 
     const MERIT_POOL = [
       { delta: 100, weight: 1 },
@@ -340,11 +354,48 @@
     const meritBadge = document.getElementById("meritBadge");
     const meritCountEl = document.getElementById("meritCount");
     const dateHintEl = document.getElementById("dateHint");
+    const globalRangeEl = document.getElementById("globalMeritRange");
     const fishArea = document.getElementById("fishArea");
     const fishBtn = document.getElementById("fishBtn");
     const mallet = document.getElementById("mallet");
     const tapBtn = document.getElementById("tapBtn");
     const resetBtn = document.getElementById("resetBtn");
+
+    let syncTimer = null;
+    let pendingScore = null;
+
+    function renderGlobalMeritRange(data) {
+      if (!globalRangeEl || !data) return;
+      if (typeof data.max === "number" && typeof data.min === "number") {
+        globalRangeEl.textContent = `今日全站最高：${data.max} ／ 最低：${data.min}`;
+      }
+    }
+
+    async function syncGlobalMerit(valueToReport) {
+      if (!SCOREBOARD_ENDPOINT) return null;
+      const url = typeof valueToReport === "number"
+        ? `${SCOREBOARD_ENDPOINT}?v=${encodeURIComponent(Math.trunc(valueToReport))}`
+        : SCOREBOARD_ENDPOINT;
+
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error("scoreboard error");
+      return res.json();
+    }
+
+    function scheduleMeritSync(currentMerit) {
+      pendingScore = currentMerit;
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(async () => {
+        const score = pendingScore;
+        pendingScore = null;
+        try {
+          const data = await syncGlobalMerit(score);
+          renderGlobalMeritRange(data);
+        } catch (_) {
+          // 網路或額度暫時異常時不影響本機敲擊
+        }
+      }, 2500);
+    }
 
     function getTodayString() {
       const now = new Date();
@@ -414,6 +465,7 @@
     let { merit: count, knocks: knockCount } = loadState();
     renderCount(count);
     dateHintEl.textContent = `今日日期：${getTodayString()}（跨日自動歸零）`;
+    syncGlobalMerit().then(renderGlobalMeritRange).catch(() => {});
 
     function knock() {
       const today = getTodayString();
@@ -430,6 +482,7 @@
       count += delta;
       saveState(count, knockCount);
       renderCount(count);
+      scheduleMeritSync(count);
 
       fishBtn.classList.remove("hit");
       mallet.classList.remove("hit");
