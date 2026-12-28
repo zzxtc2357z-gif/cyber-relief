@@ -14,7 +14,6 @@
       --vermilion: #c93b2b;
       --vermilion-dark: #8e2318;
       --gold: #e7cf8e;
-      --gold-soft: #fbf5e2;
       --sage: #8aa899;
       --border: #e5ddd0;
       --shadow: 0 12px 30px rgba(53, 56, 53, 0.08);
@@ -57,8 +56,6 @@
       flex-wrap: wrap;
     }
 
-    .nav-group { display: flex; gap: 8px; flex-wrap: wrap; }
-
     .btn-pill {
       appearance: none;
       text-decoration: none;
@@ -82,7 +79,7 @@
       flex: 1;
     }
 
-    /* 入廟動畫遮罩（未來上傳 temple-intro.mp4 後會自動啟用影片槽位） */
+    /* 入廟動畫遮罩 */
     .intro-overlay {
       position: fixed;
       inset: 0;
@@ -125,7 +122,6 @@
 
     .intro-video.ready { display: block; }
 
-    /* 簡單版廟門動畫（無影片時顯示） */
     .simple-gate {
       position: relative;
       width: 100%;
@@ -221,15 +217,6 @@
     .choice-title { font-size: 1.3rem; font-weight: 800; color: var(--vermilion-dark); }
     .choice-sub { color: var(--muted); font-size: 0.95rem; }
 
-    .note-box {
-      background: var(--gold-soft);
-      border: 1px solid var(--gold);
-      border-radius: var(--radius-md);
-      padding: 14px 18px;
-      font-size: 0.9rem;
-      color: #5c4c22;
-    }
-
     footer {
       background: var(--bg-warm);
       border-top: 1px solid var(--border);
@@ -244,7 +231,6 @@
   </style>
 </head>
 <body>
-  <!-- 入廟動畫層：之後上傳 temple-intro.mp4 到同層就會自動改播影片 -->
   <div class="intro-overlay" id="introOverlay" role="dialog" aria-label="入廟動畫">
     <div class="intro-frame">
       <video class="intro-video" id="introVideo" playsinline preload="metadata" controlslist="nodownload">
@@ -276,7 +262,7 @@
   <main class="container">
     <section class="hall-head">
       <h1>賽博大廟正殿</h1>
-      <p>問事與求籤已分流，兩條路各自獨立、不會互相跳轉。</p>
+      <p>誠心請示，依當下想走的路選擇問事或求籤。</p>
     </section>
 
     <section class="choice-grid" aria-label="正殿選擇">
@@ -289,10 +275,6 @@
         <span class="choice-sub">先請示、再抽籤、允筊後解籤。</span>
       </a>
     </section>
-
-    <div class="note-box">
-      <strong>動畫預留說明：</strong>目前使用輕量廟門過場；未來只要把有音樂的短片命名為 <code>temple-intro.mp4</code> 上傳到同層目錄，就會自動接上影片槽位。
-    </div>
   </main>
 
   <footer>
@@ -342,7 +324,6 @@
       }
     }
 
-    // 偵測是否有上傳 temple-intro.mp4
     video.addEventListener("loadedmetadata", () => {
       hasVideo = true;
       playIntro(false);
@@ -358,7 +339,6 @@
     skipBtn.addEventListener("click", finishIntro);
     replayBtn.addEventListener("click", () => playIntro(true));
 
-    // 若沒有影片，進頁先播一次簡單版廟門動畫
     setTimeout(() => {
       if (!hasVideo) playIntro(false);
     }, 250);
