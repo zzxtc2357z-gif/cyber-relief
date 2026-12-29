@@ -750,6 +750,22 @@
       localStorage.setItem(key, String(Date.now()));
     }
 
+    // 剛送出、後台清單還沒回傳的留言
+    const pending = [];
+
+    function addItem(item) {
+      const li = document.createElement("li");
+      li.className = "board-item";
+      const textEl = document.createElement("div");
+      textEl.className = "board-item-text";
+      textEl.textContent = item.text;
+      const timeEl = document.createElement("span");
+      timeEl.className = "board-item-time";
+      timeEl.textContent = item.time;
+      li.append(textEl, timeEl);
+      return li;
+    }
+
     async function loadGuestbook() {
       if (!FEEDBACK_ENDPOINT.startsWith("https://")) {
         guestbookList.innerHTML = '<li class="board-item"><span class="feature-sub">尚無留言。</span></li>';
@@ -758,7 +774,8 @@
       try {
         const res = await fetch(`${FEEDBACK_ENDPOINT}?action=guestbook`, { cache: "no-store" });
         const data = await res.json();
-        const items = Array.isArray(data.items) ? data.items.slice(0, 10) : [];
+        const server = Array.isArray(data.items) ? data.items : [];
+        const items = pending.filter((p) => !server.some((s) => s.text === p.text)).concat(server).slice(0, 10);
         guestbookList.innerHTML = "";
         if (!items.length) {
           const li = document.createElement("li");
@@ -767,19 +784,9 @@
           guestbookList.appendChild(li);
           return;
         }
-        items.forEach((item) => {
-          const li = document.createElement("li");
-          li.className = "board-item";
-          const textEl = document.createElement("div");
-          textEl.className = "board-item-text";
-          textEl.textContent = item.text;
-          const timeEl = document.createElement("span");
-          timeEl.className = "board-item-time";
-          timeEl.textContent = item.time;
-          li.append(textEl, timeEl);
-          guestbookList.appendChild(li);
-        });
+        items.forEach((item) => guestbookList.appendChild(addItem(item)));
       } catch (_) {
+        if (pending.length) return;
         guestbookList.innerHTML = '<li class="board-item"><span class="feature-sub">暫時無法讀取留言。</span></li>';
       }
     }
@@ -804,10 +811,18 @@
         alert("剛送出過囉，稍等一下再留言。");
         return;
       }
-      await postFeedback("guestbook", msg, website);
       markSubmit("cyberRelief_gb_last");
       input.value = "";
-      setTimeout(loadGuestbook, 1200);
+      // 不等 Google 回應，先顯示在最上方
+      const item = { text: msg, time: "剛剛" };
+      if (!website) {
+        if (!pending.length && !guestbookList.querySelector(".board-item-text")) guestbookList.innerHTML = "";
+        pending.unshift(item);
+        guestbookList.prepend(addItem(item));
+      }
+      postFeedback("guestbook", msg, website)
+        .catch(() => {})
+        .finally(() => setTimeout(loadGuestbook, 1500));
     });
 
     document.getElementById("wishForm").addEventListener("submit", async (e) => {
@@ -821,7 +836,7 @@
         wishStatus.textContent = "剛投遞過囉，稍後再試。";
         return;
       }
-      await postFeedback("wish", msg, website);
+      postFeedback("wish", msg, website).catch(() => {});
       markSubmit("cyberRelief_wish_last");
       input.value = "";
       wishStatus.textContent = "許願已收件！至於什麼時候會做出來……就跟中樂透一樣，不保證會中，但可以先許起來放。";
