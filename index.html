@@ -119,6 +119,7 @@
       padding: 7px 14px;
       border-radius: 999px;
       font-size: 0.9rem;
+      font-weight: 600;
       cursor: pointer;
       transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
     }
@@ -284,6 +285,70 @@
       color: var(--muted);
     }
 
+    /* 匿名留言板 */
+    .board-zone {
+      margin-top: 20px;
+    }
+
+    .board-head {
+      margin-bottom: 14px;
+    }
+
+    .board-form-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .board-input,
+    .board-textarea {
+      border: 1px solid var(--border);
+      background: var(--bg-cream);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    .board-input {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .board-textarea {
+      width: 100%;
+      resize: vertical;
+    }
+
+    .board-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .board-item {
+      background: var(--bg-cream);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+    }
+
+    .board-item-text {
+      font-size: 0.95rem;
+      word-break: break-word;
+    }
+
+    .board-item-time {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
     .status-note {
       margin-top: 18px;
       text-align: center;
@@ -387,6 +452,7 @@
         <button class="nav-btn" type="button" data-modal="guide">解憂指南</button>
         <button class="nav-btn" type="button" data-modal="about">關於我們</button>
         <button class="nav-btn" type="button" data-modal="disclaimer">免責聲明</button>
+        <button class="nav-btn" type="button" id="openWishModalBtn">許願箱</button>
       </nav>
     </div>
   </header>
@@ -509,6 +575,30 @@
       </article>
     </section>
 
+    <!-- 匿名留言板 -->
+    <section class="zone board-zone" aria-label="匿名留言板">
+      <div class="board-head">
+        <h2 class="zone-title">匿名留言板</h2>
+        <p class="zone-desc">隨意寫下幾句話，顯示最新 10 則。</p>
+      </div>
+
+      <form id="guestbookForm" class="board-form-row">
+        <input type="text" name="website" tabindex="-1" autocomplete="off" style="display:none;" />
+        <input
+          id="guestbookInput"
+          class="board-input"
+          type="text"
+          maxlength="300"
+          placeholder="寫點什麼吧（匿名）"
+          required
+        />
+        <button class="nav-btn" type="submit">送出留言</button>
+      </form>
+      <ul id="guestbookList" class="board-list">
+        <li class="board-item"><span class="feature-sub">載入中…</span></li>
+      </ul>
+    </section>
+
     <p class="status-note">小提醒：各功能頁建置中，後續會依相同風格逐一補齊。</p>
   </main>
 
@@ -528,6 +618,32 @@
         <button class="close-btn" type="button" id="closeModal">關閉</button>
       </div>
       <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal：許願箱 -->
+  <div class="modal-backdrop" id="wishModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="wishModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="wishModalTitle">許願箱</h2>
+        <button class="close-btn" type="button" id="closeWishModal">關閉</button>
+      </div>
+      <p class="zone-desc" style="margin-bottom: 12px;">想新增什麼功能、或哪裡可以更好玩？歡迎悄悄投遞。</p>
+      <form id="wishForm" style="display:grid; gap:10px;">
+        <input type="text" name="website" tabindex="-1" autocomplete="off" style="display:none;" />
+        <textarea
+          id="wishInput"
+          class="board-textarea"
+          rows="4"
+          maxlength="300"
+          placeholder="寫下你的許願或建議…"
+          required
+        ></textarea>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <button class="nav-btn" type="submit">投遞許願</button>
+          <span id="wishStatus" class="feature-sub"></span>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -573,6 +689,11 @@
     const modalBody = document.getElementById("modalBody");
     const closeBtn = document.getElementById("closeModal");
 
+    const wishBackdrop = document.getElementById("wishModalBackdrop");
+    const openWishModalBtn = document.getElementById("openWishModalBtn");
+    const closeWishModalBtn = document.getElementById("closeWishModal");
+    const wishStatus = document.getElementById("wishStatus");
+
     document.querySelectorAll("[data-modal]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const key = btn.getAttribute("data-modal");
@@ -588,13 +709,125 @@
       backdrop.classList.remove("open");
     }
 
+    function closeWishModal() {
+      wishBackdrop.classList.remove("open");
+    }
+
+    openWishModalBtn.addEventListener("click", () => {
+      wishStatus.textContent = "";
+      wishBackdrop.classList.add("open");
+    });
+
     closeBtn.addEventListener("click", closeModal);
+    closeWishModalBtn.addEventListener("click", closeWishModal);
+
     backdrop.addEventListener("click", (e) => {
       if (e.target === backdrop) closeModal();
     });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeModal();
+    wishBackdrop.addEventListener("click", (e) => {
+      if (e.target === wishBackdrop) closeWishModal();
     });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeModal();
+        closeWishModal();
+      }
+    });
+
+    // 匿名留言板與許願箱
+    const FEEDBACK_ENDPOINT = "你的新_APPS_SCRIPT_EXEC_網址";
+    const COOLDOWN_MS = 30000;
+
+    const guestbookList = document.getElementById("guestbookList");
+
+    function canSubmit(key) {
+      const last = Number(localStorage.getItem(key) || "0");
+      return Date.now() - last >= COOLDOWN_MS;
+    }
+
+    function markSubmit(key) {
+      localStorage.setItem(key, String(Date.now()));
+    }
+
+    async function loadGuestbook() {
+      if (!FEEDBACK_ENDPOINT.startsWith("https://")) {
+        guestbookList.innerHTML = '<li class="board-item"><span class="feature-sub">尚無留言。</span></li>';
+        return;
+      }
+      try {
+        const res = await fetch(`${FEEDBACK_ENDPOINT}?action=guestbook`, { cache: "no-store" });
+        const data = await res.json();
+        const items = Array.isArray(data.items) ? data.items.slice(0, 10) : [];
+        guestbookList.innerHTML = "";
+        if (!items.length) {
+          const li = document.createElement("li");
+          li.className = "board-item";
+          li.textContent = "還沒有留言，當第一個開張的人吧。";
+          guestbookList.appendChild(li);
+          return;
+        }
+        items.forEach((item) => {
+          const li = document.createElement("li");
+          li.className = "board-item";
+          const textEl = document.createElement("div");
+          textEl.className = "board-item-text";
+          textEl.textContent = item.text;
+          const timeEl = document.createElement("span");
+          timeEl.className = "board-item-time";
+          timeEl.textContent = item.time;
+          li.append(textEl, timeEl);
+          guestbookList.appendChild(li);
+        });
+      } catch (_) {
+        guestbookList.innerHTML = '<li class="board-item"><span class="feature-sub">暫時無法讀取留言。</span></li>';
+      }
+    }
+
+    async function postFeedback(type, message, website) {
+      await fetch(FEEDBACK_ENDPOINT, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ type, message, website })
+      });
+    }
+
+    document.getElementById("guestbookForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("guestbookInput");
+      const website = e.target.website.value;
+      const msg = input.value.trim();
+      if (!msg) return;
+      if (!FEEDBACK_ENDPOINT.startsWith("https://")) return;
+      if (!canSubmit("cyberRelief_gb_last")) {
+        alert("剛送出過囉，稍等一下再留言。");
+        return;
+      }
+      await postFeedback("guestbook", msg, website);
+      markSubmit("cyberRelief_gb_last");
+      input.value = "";
+      setTimeout(loadGuestbook, 1200);
+    });
+
+    document.getElementById("wishForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("wishInput");
+      const website = e.target.website.value;
+      const msg = input.value.trim();
+      if (!msg) return;
+      if (!FEEDBACK_ENDPOINT.startsWith("https://")) return;
+      if (!canSubmit("cyberRelief_wish_last")) {
+        wishStatus.textContent = "剛投遞過囉，稍後再試。";
+        return;
+      }
+      await postFeedback("wish", msg, website);
+      markSubmit("cyberRelief_wish_last");
+      input.value = "";
+      wishStatus.textContent = "已收到你的許願。";
+    });
+
+    loadGuestbook();
   </script>
   <p style="text-align:center; margin:24px 0 16px; font-size:0.85rem;">© 2026 李昶衡</p>
 </body>
