@@ -805,6 +805,7 @@
       function playWalkSequence() {
         if (prefersReducedMotion) {
           enterHallImmediate();
+          notifyDone();
           return;
         }
         resetScene();
@@ -829,6 +830,7 @@
         timers.push(setTimeout(() => {
           viewport.classList.add("in-hall");
           viewport.classList.remove("blooming");
+          notifyDone();
         }, 4500));
       }
 
@@ -913,13 +915,15 @@
       replayBtn.addEventListener("click", playWalkSequence);
       skipBtn.addEventListener("click", enterHallImmediate);
 
-      choiceBobei.addEventListener("click", () => {
-        hallToast.textContent = "已選擇：問事（線上擲筊）";
-      });
+      choiceBobei.addEventListener("click", () => { window.top.location.href = "bobei.html"; });
+      choiceLots.addEventListener("click", () => { window.top.location.href = "lots.html"; });
 
-      choiceLots.addEventListener("click", () => {
-        hallToast.textContent = "已選擇：求籤（靈籤閣）";
-      });
+      // 嵌在 temple.html 裡時：走進正殿後通知外層收起動畫
+      const embedded = window.parent !== window;
+      if (embedded) document.querySelector(".control-bar").style.display = "none";
+      function notifyDone() {
+        if (embedded) window.parent.postMessage("temple-intro-done", "*");
+      }
 
       window.addEventListener("resize", () => {
         resizeCanvas();
@@ -936,10 +940,3 @@
   </script>
 </body>
 </html>
-```
-
-這個 `temple-intro.html` 包含以下內容：
-* **廟埕遠景**：圓潤 Q 版燕尾飛簷屋頂、兩排隨風輕晃的紅燈籠（微笑臉與「福」字交錯）、透視石板步道與柔和雲朵。
-* **第一人稱推進動畫**：點擊「開始入廟」後會平滑放大並帶輕微步行晃動（head bob），兩側燈籠依序往兩旁與後方退開，搭配 Canvas 香火光點與輕煙。
-* **3D 推門與正殿分流**：抵達階梯頂端後左右朱紅大門以 `rotateY` 推開並綻放暖金光芒，淡入乾淨的「賽博大廟正殿」分流畫面（僅有「問事（線上擲筊）」與「求籤（靈籤閣）」兩個展示按鈕）。
-* **操作與無障礙**：底部附「重播入廟動畫」與「略過動畫」，並支援 `prefers-reduced-motion`。
