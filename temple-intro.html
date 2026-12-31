@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>賽博大廟｜走入廟門</title>
+  <style>
+    :root {
+      --cream: #fbf7f0;
+      --cream-warm: #f3ece1;
+      --vermilion: #c93b2b;
+      --vermilion-dark: #8e2318;
+      --vermilion-light: #e05a47;
+      --gold: #e7cf8e;
+      --gold-bright: #fff1b8;
+      --gold-deep: #b8923a;
+      --wood: #5c3a21;
+      --wood-light: #805434;
+      --ink: #353835;
+      --muted: #6c726d;
+      --shadow: 0 18px 45px rgba(92, 58, 33, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+    }
+
+    /* 主舞台容器 */
+    .viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 24%, #fff8e6 0%, #fbf7f0 48%, #f0e3ce 100%);
+      perspective: 950px;
+      user-select: none;
+    }
+
+    /* 天空雲朵（遠景） */
+    .clouds {
+      position: absolute;
+      inset: 0 0 42% 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .cloud {
+      position: absolute;
+      fill: #ffffff;
+      opacity: 0.72;
+      animation: cloudDrift 18s ease-in-out infinite alternate;
+    }
+
+    .cloud.c1 { width: 150px; top: 9%; left: 10%; animation-duration: 20s; }
+    .cloud.c2 { width: 120px; top: 14%; right: 12%; animation-duration: 24s; animation-delay: -6s; }
+    .cloud.c3 { width: 95px; top: 26%; left: 26%; animation-duration: 16s; animation-delay: -3s; opacity: 0.55; }
+
+    @keyframes cloudDrift {
+      from { transform: translateX(-14px); }
+      to { transform: translateX(18px); }
+    }
+
+    /* 第一人稱推進攝影機層 */
+    .camera-rig {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      transform-origin: 50% 58%;
+      z-index: 2;
+      will-change: transform;
+    }
+
+    /* 步行晃動 + 推進放大 */
+    .viewport.walking .camera-rig {
+      animation:
+        cameraPush 4.4s cubic-bezier(0.32, 0.08, 0.28, 1) forwards,
+        headBob 0.55s ease-in-out 7;
+    }
+
+    @keyframes cameraPush {
+      0%   { transform: scale(1) translate3d(0, 0, 0); }
+      55%  { transform: scale(1.62) translate3d(0, 3.5%, 0); }
+      78%  { transform: scale(2.15) translate3d(0, 6%, 0); }
+      100% { transform: scale(2.65) translate3d(0, 7.5%, 0); }
+    }
+
+    @keyframes headBob {
+      0%   { margin-top: 0; margin-left: 0; }
+      25%  { margin-top: -8px; margin-left: -4px; }
+      50%  { margin-top: 2px; margin-left: 0; }
+      75%  { margin-top: -8px; margin-left: 4px; }
+      100% { margin-top: 0; margin-left: 0; }
+    }
+
+    /* 廟埕地面與透視石板步道 */
+    .ground {
+      position: absolute;
+      left: -20%;
+      right: -20%;
+      bottom: -8%;
+      height: 50%;
+      background: linear-gradient(180deg, #e9dac2 0%, #dcc7a8 55%, #ccb28f 100%);
+      transform-origin: top center;
+      transform: rotateX(62deg);
+      border-top: 3px solid rgba(92, 58, 33, 0.2);
+    }
+
+    .path-wrap {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: min(360px, 56vw);
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 18px;
+      background: linear-gradient(180deg, #f7efe2, #eadac2);
+      border-left: 8px solid #c9b08e;
+      border-right: 8px solid #c9b08e;
+    }
+
+    .stone {
+      flex: 1;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #fcf8f2 0%, #efe4d2 100%);
+      border: 2px solid rgba(92, 58, 33, 0.16);
+      box-shadow: inset 0 -3px 0 rgba(92, 58, 33, 0.1);
+    }
+
+    /* Q版廟宇主體 */
+    .temple-anchor {
+      position: absolute;
+      left: 50%;
+      bottom: 33%;
+      width: min(460px, 84vw);
+      transform: translateX(-50%);
+      transform-style: preserve-3d;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* 屋頂 SVG */
+    .temple-roof {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 8px 14px rgba(92, 58, 33, 0.18));
+      z-index: 4;
+      margin-bottom: -14px;
+    }
+
+    /* 廟宇匾額 */
+    .plaque {
+      position: relative;
+      z-index: 5;
+      background: linear-gradient(180deg, #6e4526, #4a2c16);
+      border: 3px solid var(--gold);
+      border-radius: 12px;
+      padding: 4px 20px;
+      color: var(--gold-bright);
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      font-size: clamp(0.95rem, 2.5vw, 1.2rem);
+      box-shadow: 0 6px 14px rgba(92, 58, 33, 0.28);
+      margin-bottom: -10px;
+    }
+
+    /* 廟門主框架 */
+    .temple-body {
+      position: relative;
+      width: 78%;
+      aspect-ratio: 16 / 11;
+      background: linear-gradient(180deg, #f8efe0 0%, #eadac2 100%);
+      border: 6px solid var(--wood);
+      border-bottom: none;
+      border-radius: 20px 20px 0 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      padding-top: 16px;
+      box-shadow: inset 0 10px 20px rgba(92, 58, 33, 0.12);
+    }
+
+    /* 兩側朱紅圓柱 */
+    .pillar {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 11%;
+      background: linear-gradient(90deg, #a62a1d 0%, #d94a38 45%, #8e2318 100%);
+      border-radius: 8px 8px 0 0;
+      z-index: 3;
+    }
+    .pillar.left { left: 4%; }
+    .pillar.right { right: 4%; }
+
+    /* 門框與內部金光 */
+    .doorway {
+      position: relative;
+      width: 58%;
+      height: 82%;
+      background: radial-gradient(circle at 50% 45%, #fff9db 0%, #ffd97a 55%, #e5a93c 100%);
+      border: 6px solid var(--wood);
+      border-bottom: none;
+      border-radius: 26px 26px 0 0;
+      perspective: 700px;
+      overflow: visible;
+      box-shadow: 0 0 28px rgba(231, 207, 142, 0.6);
+    }
+
+    /* 門內暖光核心 */
+    .inner-glow {
+      position: absolute;
+      inset: 0;
+      border-radius: 20px 20px 0 0;
+      background: radial-gradient(circle at 50% 50%, #ffffff 0%, #fff2b8 40%, #f0c259 100%);
+      opacity: 0.9;
+    }
+
+    /* 左右兩扇 Q版朱紅大門 */
+    .door {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50%;
+      background: linear-gradient(180deg, #d64533 0%, #b82f20 65%, #962216 100%);
+      border: 3px solid var(--wood);
+      transition: transform 1.25s cubic-bezier(0.24, 0.85, 0.25, 1);
+      backface-visibility: hidden;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-evenly;
+      align-items: center;
+      padding: 10px 6px;
+    }
+
+    .door.left {
+      left: 0;
+      border-radius: 18px 0 0 0;
+      transform-origin: left center;
+      border-right-width: 2px;
+    }
+
+    .door.right {
+      right: 0;
+      border-radius: 0 18px 0 0;
+      transform-origin: right center;
+      border-left-width: 2px;
+    }
+
+    .viewport.doors-open .door.left {
+      transform: rotateY(-108deg);
+    }
+
+    .viewport.doors-open .door.right {
+      transform: rotateY(108deg);
+    }
+
+    /* 門釘與金色門環 */
+    .stud-row {
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+    }
+
+    .stud {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff5c4, #c9993a);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    .knocker {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 3px solid var(--gold-bright);
+      background: radial-gradient(circle at 50% 45%, #d9a742 35%, transparent 38%);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    /* 廟前石階 */
+    .steps {
+      width: 88%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 2;
+    }
+
+    .step {
+      height: 11px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #faf3e8, #dfcfb6);
+      border: 2px solid rgba(92, 58, 33, 0.2);
+    }
+    .step.s1 { width: 82%; }
+    .step.s2 { width: 91%; }
+    .step.s3 { width: 100%; }
+
+    /* 兩排隨風輕晃的 Q版紅燈籠（往兩旁退開強化前進感） */
+    .lantern-row {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .lantern {
+      position: absolute;
+      transform-origin: top center;
+      animation: lanternSway 3.2s ease-in-out infinite;
+      will-change: transform, opacity;
+    }
+
+    .lantern svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 6px 12px rgba(201, 59, 43, 0.25));
+    }
+
+    /* 遠到近三組燈籠 */
+    .lantern.l-far-l  { width: 46px; top: 38%; left: 22%; animation-delay: -0.4s; }
+    .lantern.l-far-r  { width: 46px; top: 38%; right: 22%; animation-delay: -1.6s; }
+    .lantern.l-mid-l  { width: 64px; top: 30%; left: 10%; animation-delay: -0.9s; }
+    .lantern.l-mid-r  { width: 64px; top: 30%; right: 10%; animation-delay: -2.1s; }
+    .lantern.l-near-l { width: 84px; top: 18%; left: 1%; animation-delay: -1.2s; }
+    .lantern.l-near-r { width: 84px; top: 18%; right: 1%; animation-delay: -2.5s; }
+
+    @keyframes lanternSway {
+      0%, 100% { rotate: -4deg; }
+      50%      { rotate: 4deg; }
+    }
+
+    .viewport.walking .lantern.l-near-l { animation: recedeLeft 2.4s ease-in forwards; }
+    .viewport.walking .lantern.l-near-r { animation: recedeRight 2.4s ease-in forwards; }
+    .viewport.walking .lantern.l-mid-l  { animation: recedeLeft 3.3s 0.4s ease-in forwards; }
+    .viewport.walking .lantern.l-mid-r  { animation: recedeRight 3.3s 0.4s ease-in forwards; }
+    .viewport.walking .lantern.l-far-l  { animation: recedeLeft 3.8s 0.9s ease-in forwards; }
+    .viewport.walking .lantern.l-far-r  { animation: recedeRight 3.8s 0.9s ease-in forwards; }
+
+    @keyframes recedeLeft {
+      0%   { transform: translate(0, 0) scale(1); opacity: 1; }
+      85%  { opacity: 0.95; }
+      100% { transform: translate(-180px, 60px) scale(1.75); opacity: 0; }
+    }
+
+    @keyframes recedeRight {
+      0%   { transform: translate(0, 0) scale(1); opacity: 1; }
+      85%  { opacity: 0.95; }
+      100% { transform: translate(180px, 60px) scale(1.75); opacity: 0; }
+    }
+
+    /* 香火光點與輕煙 Canvas */
+    #fxCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 8;
+    }
+
+    /* 開門金光轉場層 */
+    .gold-bloom {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, #fffdf5 0%, #ffefc2 40%, #f3d27d 100%);
+      opacity: 0;
+      transition: opacity 0.9s ease;
+    }
+
+    .viewport.blooming .gold-bloom {
+      opacity: 1;
+    }
+
+    /* 初始標題與開始按鈕（遠景時顯示） */
+    .intro-cta {
+      position: absolute;
+      left: 50%;
+      top: 10%;
+      transform: translateX(-50%);
+      z-index: 14;
+      text-align: center;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      width: min(460px, 90vw);
+    }
+
+    .intro-cta.hidden {
+      opacity: 0;
+      transform: translate(-50%, -14px);
+      pointer-events: none;
+    }
+
+    .intro-title {
+      margin: 0 0 6px;
+      font-size: clamp(1.75rem, 4.5vw, 2.35rem);
+      font-weight: 900;
+      color: var(--vermilion-dark);
+      letter-spacing: 0.12em;
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .intro-sub {
+      margin: 0 0 16px;
+      color: var(--wood);
+      font-size: 0.98rem;
+      font-weight: 600;
+    }
+
+    .start-btn {
+      appearance: none;
+      border: 2px solid var(--gold);
+      background: linear-gradient(180deg, var(--vermilion-light), var(--vermilion));
+      color: #fffaf0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 12px 32px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(201, 59, 43, 0.32), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .start-btn:hover { transform: translateY(-2px); filter: brightness(1.04); }
+    .start-btn:active { transform: translateY(1px); }
+
+    /* 正殿分流畫面 */
+    .main-hall {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 20px 80px;
+      background:
+        radial-gradient(circle at 50% 25%, rgba(255, 241, 184, 0.55), transparent 55%),
+        var(--cream);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.75s ease, visibility 0.75s ease;
+      text-align: center;
+    }
+
+    .viewport.in-hall .main-hall {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .hall-badge {
+      display: inline-block;
+      padding: 5px 16px;
+      border-radius: 999px;
+      background: #fbf2d9;
+      border: 1.5px solid var(--gold);
+      color: var(--wood);
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .hall-title {
+      margin: 0 0 8px;
+      font-size: clamp(1.85rem, 4.2vw, 2.5rem);
+      font-weight: 900;
+      color: var(--vermilion-dark);
+      letter-spacing: 0.1em;
+    }
+
+    .hall-desc {
+      margin: 0 0 28px;
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 440px;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      width: min(640px, 100%);
+    }
+
+    @media (max-width: 560px) {
+      .choice-grid { grid-template-columns: 1fr; }
+    }
+
+    .choice-btn {
+      appearance: none;
+      text-align: left;
+      background: #ffffff;
+      border: 2px solid var(--gold);
+      border-radius: 22px;
+      padding: 24px 22px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .choice-btn:hover {
+      transform: translateY(-4px);
+      border-color: var(--vermilion);
+      box-shadow: 0 18px 34px rgba(201, 59, 43, 0.16);
+    }
+
+    .choice-icon { font-size: 1.9rem; }
+    .choice-name { font-size: 1.25rem; font-weight: 800; color: var(--vermilion-dark); }
+    .choice-sub { font-size: 0.9rem; color: var(--muted); }
+
+    /* 極簡展示狀態提示 */
+    .hall-toast {
+      margin-top: 18px;
+      min-height: 28px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--wood);
+    }
+
+    /* 底部極簡操作列 */
+    .control-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      z-index: 30;
+      display: flex;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(251, 247, 240, 0.9);
+      border: 1px solid rgba(92, 58, 33, 0.2);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 20px rgba(92, 58, 33, 0.12);
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: 1px solid rgba(92, 58, 33, 0.22);
+      background: #ffffff;
+      color: var(--wood);
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: var(--cream-warm);
+      border-color: var(--vermilion);
+    }
+
+    /* 尊重系統減少動態偏好 */
+    @media (prefers-reduced-motion: reduce) {
+      .cloud, .lantern, .camera-rig {
+        animation: none !important;
+      }
+      .door, .gold-bloom, .main-hall, .intro-cta {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="viewport" id="viewport">
+    <!-- 遠景雲朵 -->
+    <div class="clouds" aria-hidden="true">
+      <svg class="cloud c1" viewBox="0 0 120 50"><path d="M22 44h76c12 0 20-8 20-18s-8-17-19-17c-4-7-11-9-19-9-11 0-20 7-23 16-3-2-7-3-11-3-10 0-18 8-18 17 0 8 7 14 14 14z"/></svg>
+      <svg class="cloud c2" viewBox="0 0 120 50"><path d="M22 44h76c12 0 20-8 20-18s-8-17-19-17c-4-7-11-9-19-9-11 0-20 7-23 16-3-2-7-3-11-3-10 0-18 8-18 17 0 8 7 14 14 14z"/></svg>
+      <svg class="cloud c3" viewBox="0 0 120 50"><path d="M22 44h76c12 0 20-8 20-18s-8-17-19-17c-4-7-11-9-19-9-11 0-20 7-23 16-3-2-7-3-11-3-10 0-18 8-18 17 0 8 7 14 14 14z"/></svg>
+    </div>
+
+    <!-- 初始遠景標題 -->
+    <div class="intro-cta" id="introCta">
+      <h1 class="intro-title">賽博大廟</h1>
+      <p class="intro-sub">香煙繚繞，推開朱紅廟門</p>
+      <button class="start-btn" type="button" id="startBtn">開始入廟</button>
+    </div>
+
+    <!-- 第一人稱推進攝影機層 -->
+    <div class="camera-rig" id="cameraRig">
+      <!-- 透視石板步道 -->
+      <div class="ground" aria-hidden="true">
+        <div class="path-wrap">
+          <div class="stone"></div>
+          <div class="stone"></div>
+          <div class="stone"></div>
+          <div class="stone"></div>
+          <div class="stone"></div>
+          <div class="stone"></div>
+          <div class="stone"></div>
+        </div>
+      </div>
+
+      <!-- Q版廟宇主體 -->
+      <div class="temple-anchor" aria-hidden="true">
+        <!-- 圓潤燕尾飛簷屋頂 SVG -->
+        <svg class="temple-roof" viewBox="0 0 460 150">
+          <!-- 屋脊暖金飾邊 -->
+          <path d="M128 42 Q230 28 332 42" fill="none" stroke="#e7cf8e" stroke-width="10" stroke-linecap="round"/>
+          <!-- 雙龍/福珠可愛屋頂球 -->
+          <circle cx="230" cy="24" r="14" fill="#e7cf8e" stroke="#5c3a21" stroke-width="4"/>
+          <circle cx="226" cy="20" r="4" fill="#fff7d6"/>
+          <!-- 朱紅燕尾飛簷主屋頂 -->
+          <path d="M14 118 C40 100, 74 62, 118 44 Q230 34 342 44 C386 62, 420 100, 446 118 C422 128, 396 122, 376 112 L84 112 C64 122, 38 128, 14 118 Z"
+                fill="#c93b2b" stroke="#5c3a21" stroke-width="6" stroke-linejoin="round"/>
+          <!-- 飛簷高光瓦紋 -->
+          <path d="M62 96 Q130 62 230 56 Q330 62 398 96" fill="none" stroke="#e05a47" stroke-width="7" stroke-linecap="round" opacity="0.65"/>
+          <path d="M90 112 C100 92, 110 74, 128 54 M160 112 C164 88, 170 68, 178 48 M230 112 L230 44 M300 112 C296 88, 290 68, 282 48 M370 112 C360 92, 350 74, 332 54"
+                stroke="#8e2318" stroke-width="3" opacity="0.5"/>
+          <!-- 可愛捲雲翹角 -->
+          <circle cx="26" cy="110" r="11" fill="#e7cf8e" stroke="#5c3a21" stroke-width="4"/>
+          <circle cx="434" cy="110" r="11" fill="#e7cf8e" stroke="#5c3a21" stroke-width="4"/>
+        </svg>
+
+        <!-- 匾額 -->
+        <div class="plaque">賽博大廟</div>
+
+        <!-- 廟身與可推開的朱紅大門 -->
+        <div class="temple-body">
+          <div class="pillar left"></div>
+          <div class="pillar right"></div>
+
+          <div class="doorway">
+            <div class="inner-glow"></div>
+
+            <div class="door left">
+              <div class="stud-row"><span class="stud"></span><span class="stud"></span></div>
+              <div class="knocker"></div>
+              <div class="stud-row"><span class="stud"></span><span class="stud"></span></div>
+            </div>
+
+            <div class="door right">
+              <div class="stud-row"><span class="stud"></span><span class="stud"></span></div>
+              <div class="knocker"></div>
+              <div class="stud-row"><span class="stud"></span><span class="stud"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 廟前石階 -->
+        <div class="steps">
+          <div class="step s1"></div>
+          <div class="step s2"></div>
+          <div class="step s3"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 兩排可愛 Q版紅燈籠 -->
+    <div class="lantern-row" id="lanternRow" aria-hidden="true"></div>
+
+    <!-- 香火粒子與輕煙 Canvas -->
+    <canvas id="fxCanvas"></canvas>
+
+    <!-- 門後金光轉場 -->
+    <div class="gold-bloom"></div>
+
+    <!-- 正殿分流畫面 -->
+    <section class="main-hall" id="mainHall" aria-label="賽博大廟正殿">
+      <div class="hall-badge">🏮 香火鼎盛・心誠則靈</div>
+      <h2 class="hall-title">賽博大廟正殿</h2>
+      <p class="hall-desc">已踏入正殿，請依當下心意選擇要走的路。</p>
+
+      <div class="choice-grid">
+        <button class="choice-btn" type="button" id="choiceBobei">
+          <span class="choice-icon">🪙</span>
+          <span class="choice-name">問事（線上擲筊）→</span>
+          <span class="choice-sub">誠心默念問題，擲出聖筊、笑筊或陰筊。</span>
+        </button>
+
+        <button class="choice-btn" type="button" id="choiceLots">
+          <span class="choice-icon">🎋</span>
+          <span class="choice-name">求籤（靈籤閣）→</span>
+          <span class="choice-sub">先請示、再抽籤，允筊後領取籤詩指引。</span>
+        </button>
+      </div>
+
+      <div class="hall-toast" id="hallToast" aria-live="polite"></div>
+    </section>
+
+    <!-- 底部極簡操作列 -->
+    <div class="control-bar">
+      <button class="ctrl-btn" type="button" id="replayBtn">重播入廟動畫</button>
+      <button class="ctrl-btn" type="button" id="skipBtn">略過動畫</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const viewport = document.getElementById("viewport");
+      const introCta = document.getElementById("introCta");
+      const startBtn = document.getElementById("startBtn");
+      const replayBtn = document.getElementById("replayBtn");
+      const skipBtn = document.getElementById("skipBtn");
+      const lanternRow = document.getElementById("lanternRow");
+      const hallToast = document.getElementById("hallToast");
+      const choiceBobei = document.getElementById("choiceBobei");
+      const choiceLots = document.getElementById("choiceLots");
+      const canvas = document.getElementById("fxCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let timers = [];
+
+      // 建立兩排可愛 Q版燈籠（微笑臉與「福」字交錯）
+      const lanternSpecs = [
+        { cls: "l-far-l",  type: "fu" },
+        { cls: "l-far-r",  type: "smile" },
+        { cls: "l-mid-l",  type: "smile" },
+        { cls: "l-mid-r",  type: "fu" },
+        { cls: "l-near-l", type: "fu" },
+        { cls: "l-near-r", type: "smile" }
+      ];
+
+      function createLanternSVG(type) {
+        const inner = type === "fu"
+          ? `<text x="50" y="72" text-anchor="middle" font-size="30" font-weight="900" fill="#fff2b8" font-family="Noto Sans TC, sans-serif">福</text>`
+          : `<circle cx="38" cy="58" r="4.2" fill="#5c3a21"/>
+             <circle cx="62" cy="58" r="4.2" fill="#5c3a21"/>
+             <ellipse cx="30" cy="66" rx="5.5" ry="3.5" fill="#ffb8a8" opacity="0.75"/>
+             <ellipse cx="70" cy="66" rx="5.5" ry="3.5" fill="#ffb8a8" opacity="0.75"/>
+             <path d="M42 66 Q50 74 58 66" fill="none" stroke="#5c3a21" stroke-width="3.2" stroke-linecap="round"/>`;
+
+        return `
+          <svg viewBox="0 0 100 130">
+            <line x1="50" y1="0" x2="50" y2="20" stroke="#5c3a21" stroke-width="4"/>
+            <rect x="36" y="18" width="28" height="10" rx="5" fill="#e7cf8e" stroke="#5c3a21" stroke-width="3"/>
+            <ellipse cx="50" cy="62" rx="38" ry="35" fill="url(#lg)" stroke="#5c3a21" stroke-width="4"/>
+            <defs>
+              <radialGradient id="lg" cx="45%" cy="38%" r="60%">
+                <stop offset="0%" stop-color="#ffdc7a"/>
+                <stop offset="55%" stop-color="#e3563e"/>
+                <stop offset="100%" stop-color="#b82c1d"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="36" cy="44" rx="10" ry="7" fill="#fff5d1" opacity="0.45"/>
+            ${inner}
+            <rect x="38" y="94" width="24" height="9" rx="4" fill="#e7cf8e" stroke="#5c3a21" stroke-width="3"/>
+            <path d="M50 103 L50 124 M44 103 L40 120 M56 103 L60 120" stroke="#e7cf8e" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>
+        `;
+      }
+
+      lanternSpecs.forEach(({ cls, type }) => {
+        const el = document.createElement("div");
+        el.className = `lantern ${cls}`;
+        el.innerHTML = createLanternSVG(type);
+        lanternRow.appendChild(el);
+      });
+
+      // 計時器清理工具
+      function clearTimers() {
+        timers.forEach((id) => clearTimeout(id));
+        timers = [];
+      }
+
+      // 直接跳轉到正殿
+      function enterHallImmediate() {
+        clearTimers();
+        introCta.classList.add("hidden");
+        viewport.classList.remove("walking", "doors-open", "blooming");
+        viewport.classList.add("in-hall");
+        hallToast.textContent = "";
+      }
+
+      // 重置回廟埕遠景
+      function resetScene() {
+        clearTimers();
+        viewport.classList.remove("walking", "doors-open", "blooming", "in-hall");
+        introCta.classList.remove("hidden");
+        hallToast.textContent = "";
+        void viewport.offsetWidth; // 強制 reflow 讓動畫可重新播放
+      }
+
+      // 播放完整 4.5 秒第一人稱入廟動畫
+      function playWalkSequence() {
+        if (prefersReducedMotion) {
+          enterHallImmediate();
+          return;
+        }
+        resetScene();
+        introCta.classList.add("hidden");
+
+        // 0s: 開始第一人稱往前走 + 燈籠往兩側退開
+        requestAnimationFrame(() => {
+          viewport.classList.add("walking");
+        });
+
+        // 2.65s: 接近廟門，朱紅大門 3D 推開
+        timers.push(setTimeout(() => {
+          viewport.classList.add("doors-open");
+        }, 2650));
+
+        // 3.75s: 門後暖金光芒綻放
+        timers.push(setTimeout(() => {
+          viewport.classList.add("blooming");
+        }, 3750));
+
+        // 4.5s: 淡入切換至正殿分流
+        timers.push(setTimeout(() => {
+          viewport.classList.add("in-hall");
+          viewport.classList.remove("blooming");
+        }, 4500));
+      }
+
+      // Canvas 香火光點與輕煙粒子
+      let particles = [];
+      let smokes = [];
+      let width = 0;
+      let height = 0;
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function initParticles() {
+        particles = Array.from({ length: 38 }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: 1.5 + Math.random() * 2.8,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: -0.35 - Math.random() * 0.65,
+          alpha: 0.35 + Math.random() * 0.55,
+          phase: Math.random() * Math.PI * 2
+        }));
+
+        smokes = Array.from({ length: 12 }, () => ({
+          x: width * (0.35 + Math.random() * 0.3),
+          y: height * (0.45 + Math.random() * 0.45),
+          r: 28 + Math.random() * 44,
+          vx: (Math.random() - 0.5) * 0.25,
+          vy: -0.25 - Math.random() * 0.3,
+          alpha: 0.05 + Math.random() * 0.08
+        }));
+      }
+
+      function animateFX(time) {
+        ctx.clearRect(0, 0, width, height);
+
+        // 輕煙
+        smokes.forEach((s) => {
+          s.x += s.vx + Math.sin(time * 0.001 + s.y * 0.01) * 0.15;
+          s.y += s.vy;
+          if (s.y + s.r < 0) {
+            s.y = height * 0.88 + s.r;
+            s.x = width * (0.3 + Math.random() * 0.4);
+          }
+          const grad = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r);
+          grad.addColorStop(0, `rgba(255, 250, 238, ${s.alpha})`);
+          grad.addColorStop(1, "rgba(255, 250, 238, 0)");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // 暖金色香火光點
+        particles.forEach((p) => {
+          p.x += p.vx + Math.sin(time * 0.002 + p.phase) * 0.2;
+          p.y += p.vy;
+          if (p.y < -10) {
+            p.y = height + 10;
+            p.x = Math.random() * width;
+          }
+          const twinkle = 0.65 + 0.35 * Math.sin(time * 0.004 + p.phase);
+          ctx.fillStyle = `rgba(247, 214, 120, ${p.alpha * twinkle})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        if (!prefersReducedMotion) {
+          requestAnimationFrame(animateFX);
+        }
+      }
+
+      // 事件綁定
+      startBtn.addEventListener("click", playWalkSequence);
+      replayBtn.addEventListener("click", playWalkSequence);
+      skipBtn.addEventListener("click", enterHallImmediate);
+
+      choiceBobei.addEventListener("click", () => {
+        hallToast.textContent = "已選擇：問事（線上擲筊）";
+      });
+
+      choiceLots.addEventListener("click", () => {
+        hallToast.textContent = "已選擇：求籤（靈籤閣）";
+      });
+
+      window.addEventListener("resize", () => {
+        resizeCanvas();
+      });
+
+      window.onload = function () {
+        resizeCanvas();
+        initParticles();
+        if (!prefersReducedMotion) {
+          requestAnimationFrame(animateFX);
+        }
+      };
+    })();
+  </script>
+</body>
+</html>
+```
+
+這個 `temple-intro.html` 包含以下內容：
+* **廟埕遠景**：圓潤 Q 版燕尾飛簷屋頂、兩排隨風輕晃的紅燈籠（微笑臉與「福」字交錯）、透視石板步道與柔和雲朵。
+* **第一人稱推進動畫**：點擊「開始入廟」後會平滑放大並帶輕微步行晃動（head bob），兩側燈籠依序往兩旁與後方退開，搭配 Canvas 香火光點與輕煙。
+* **3D 推門與正殿分流**：抵達階梯頂端後左右朱紅大門以 `rotateY` 推開並綻放暖金光芒，淡入乾淨的「賽博大廟正殿」分流畫面（僅有「問事（線上擲筊）」與「求籤（靈籤閣）」兩個展示按鈕）。
+* **操作與無障礙**：底部附「重播入廟動畫」與「略過動畫」，並支援 `prefers-reduced-motion`。

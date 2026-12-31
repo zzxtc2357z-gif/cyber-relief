@@ -13,12 +13,9 @@
       --muted: #6c726d;
       --vermilion: #c93b2b;
       --vermilion-dark: #8e2318;
-      --gold: #e7cf8e;
-      --sage: #8aa899;
       --border: #e5ddd0;
       --shadow: 0 12px 30px rgba(53, 56, 53, 0.08);
       --radius-lg: 24px;
-      --radius-md: 16px;
     }
 
     * { box-sizing: border-box; }
@@ -79,109 +76,6 @@
       flex: 1;
     }
 
-    /* 入廟動畫遮罩 */
-    .intro-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: radial-gradient(circle at 50% 35%, #5c1913, #230907);
-      color: #fff6e5;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
-    }
-
-    .intro-overlay.hidden {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .intro-frame {
-      position: relative;
-      width: min(680px, 94vw);
-      aspect-ratio: 16 / 9;
-      border-radius: 22px;
-      overflow: hidden;
-      border: 2px solid rgba(231, 207, 142, 0.55);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-      background: #3b110d;
-      display: grid;
-      place-items: center;
-    }
-
-    .intro-video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: none;
-    }
-
-    .intro-video.ready { display: block; }
-
-    .simple-gate {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    .door {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 50%;
-      background: linear-gradient(180deg, #b83224 0%, #7d1b12 100%);
-      border: 2px solid rgba(231, 207, 142, 0.45);
-      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .door.left { left: 0; transform-origin: left center; }
-    .door.right { right: 0; transform-origin: right center; }
-
-    .intro-overlay.opening .door.left { transform: perspective(900px) rotateY(-78deg); }
-    .intro-overlay.opening .door.right { transform: perspective(900px) rotateY(78deg); }
-
-    .gate-center {
-      position: relative;
-      z-index: 2;
-      text-align: center;
-      padding: 16px;
-    }
-
-    .gate-center h2 { margin: 0 0 6px; font-size: clamp(1.3rem, 3vw, 1.9rem); letter-spacing: 0.12em; }
-    .gate-center p { margin: 0; color: #f4dfb6; font-size: 0.95rem; }
-
-    .intro-actions {
-      margin-top: 16px;
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    .intro-btn {
-      border: 1px solid rgba(231, 207, 142, 0.7);
-      background: rgba(255, 246, 229, 0.14);
-      color: #fff6e5;
-      padding: 8px 18px;
-      border-radius: 999px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .intro-btn.primary {
-      background: var(--vermilion);
-      border-color: var(--gold);
-    }
-
-    /* 正殿選單 */
     .hall-head { text-align: center; margin-bottom: 24px; }
     .hall-head h1 { margin: 0 0 6px; font-size: clamp(1.75rem, 3.6vw, 2.3rem); }
     .hall-head p { margin: 0; color: var(--muted); }
@@ -190,7 +84,6 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 18px;
-      margin-bottom: 22px;
     }
 
     @media (max-width: 680px) { .choice-grid { grid-template-columns: 1fr; } }
@@ -217,6 +110,45 @@
     .choice-title { font-size: 1.3rem; font-weight: 800; color: var(--vermilion-dark); }
     .choice-sub { color: var(--muted); font-size: 0.95rem; }
 
+    /* 全螢幕前導動畫遮罩 */
+    .intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: var(--bg-cream);
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+
+    .intro-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .intro-skip {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 70;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    .intro-overlay.hidden + .intro-skip { display: none; }
+
     footer {
       background: var(--bg-warm);
       border-top: 1px solid var(--border);
@@ -224,38 +156,19 @@
     }
 
     .footer-inner { max-width: 920px; margin: 0 auto; font-size: 0.86rem; color: #4d4a43; }
-
-    @media (prefers-reduced-motion: reduce) {
-      .door, .intro-overlay { transition: none !important; }
-    }
   </style>
 </head>
 <body>
-  <div class="intro-overlay" id="introOverlay" role="dialog" aria-label="入廟動畫">
-    <div class="intro-frame">
-      <video class="intro-video" id="introVideo" playsinline preload="metadata" controlslist="nodownload">
-        <source src="temple-intro.mp4" type="video/mp4" />
-      </video>
-      <div class="simple-gate" id="simpleGate">
-        <div class="door left"></div>
-        <div class="door right"></div>
-        <div class="gate-center">
-          <h2>🏮 賽博大廟</h2>
-          <p>推開朱紅廟門，靜心選擇今日要走的路</p>
-        </div>
-      </div>
-    </div>
-    <div class="intro-actions">
-      <button class="intro-btn primary" type="button" id="enterWithSoundBtn">推門入廟（有聲重播）</button>
-      <button class="intro-btn" type="button" id="skipIntroBtn">直接進正殿</button>
-    </div>
+  <div class="intro-overlay" id="introOverlay">
+    <iframe class="intro-frame" id="introFrame" src="temple-intro.html" title="入廟前導動畫"></iframe>
   </div>
+  <button class="intro-skip" type="button" id="skipBtn">直接進正殿</button>
 
   <header class="topbar">
     <div class="topbar-inner">
       <a class="btn-pill" href="https://zzxtc2357z-gif.github.io/cyber-relief/">← 回雜貨店首頁</a>
       <strong>🏮 線上大廟・正殿分流</strong>
-      <button class="btn-pill" type="button" id="replayGateBtn">重看入廟動畫</button>
+      <button class="btn-pill" type="button" id="replayBtn">重看入廟動畫</button>
     </div>
   </header>
 
@@ -285,63 +198,27 @@
 
   <script>
     const overlay = document.getElementById("introOverlay");
-    const video = document.getElementById("introVideo");
-    const simpleGate = document.getElementById("simpleGate");
-    const enterBtn = document.getElementById("enterWithSoundBtn");
-    const skipBtn = document.getElementById("skipIntroBtn");
-    const replayBtn = document.getElementById("replayGateBtn");
+    const frame = document.getElementById("introFrame");
+    const skipBtn = document.getElementById("skipBtn");
+    const replayBtn = document.getElementById("replayBtn");
 
-    let hasVideo = false;
-
-    function finishIntro() {
+    function closeIntro() {
       overlay.classList.add("hidden");
-      overlay.classList.remove("opening");
     }
 
-    function playSimpleGate() {
-      simpleGate.style.display = "flex";
-      video.classList.remove("ready");
+    function openIntro() {
       overlay.classList.remove("hidden");
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => overlay.classList.add("opening"));
-      });
-      setTimeout(finishIntro, 1150);
+      frame.src = "temple-intro.html?t=" + Date.now();
     }
 
-    function playIntro(withSound = false) {
-      overlay.classList.remove("hidden", "opening");
-      if (hasVideo) {
-        simpleGate.style.display = "none";
-        video.classList.add("ready");
-        video.currentTime = 0;
-        video.muted = !withSound;
-        video.play().catch(() => {
-          video.muted = true;
-          video.play().catch(finishIntro);
-        });
-      } else {
-        playSimpleGate();
+    skipBtn.addEventListener("click", closeIntro);
+    replayBtn.addEventListener("click", openIntro);
+
+    window.addEventListener("message", (event) => {
+      if (event.data === "temple-intro-done" || event.data === "temple-intro-skip") {
+        closeIntro();
       }
-    }
-
-    video.addEventListener("loadedmetadata", () => {
-      hasVideo = true;
-      playIntro(false);
     });
-
-    video.addEventListener("error", () => {
-      hasVideo = false;
-    });
-
-    video.addEventListener("ended", finishIntro);
-
-    enterBtn.addEventListener("click", () => playIntro(true));
-    skipBtn.addEventListener("click", finishIntro);
-    replayBtn.addEventListener("click", () => playIntro(true));
-
-    setTimeout(() => {
-      if (!hasVideo) playIntro(false);
-    }, 250);
   </script>
 </body>
 </html>
